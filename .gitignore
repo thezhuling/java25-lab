@@ -1,0 +1,8 @@
+target/
+runs/
+.claude/
+.env
+.DS_Store
+.idea/
+*.iml
+*.log
