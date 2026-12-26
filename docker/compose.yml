@@ -1,0 +1,50 @@
+# Everything binds to 127.0.0.1. Throwaway data: `docker compose down -v` is always safe.
+name: java25-lab
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: java25-lab-mysql
+    environment: { MYSQL_ROOT_PASSWORD: lab, TZ: Asia/Shanghai }
+    # Relaxed durability: fsync noise in Docker would drown the differences we want to measure.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --innodb-flush-log-at-trx-commit=2, --skip-log-bin]
+    ports: ["127.0.0.1:13306:3306"]
+    volumes: ["./init:/docker-entrypoint-initdb.d:ro"]
+    healthcheck:
+      # TCP, not the socket: the temporary init server only listens on the socket.
+      test: [CMD, mysqladmin, ping, -h, 127.0.0.1, -uroot, -plab]
+      interval: 2s
+      retries: 60
+
+  # Compatibility smoke test only: `bin/smoke` starts and removes these two.
+  nacos:
+    profiles: [smoke]
+    image: nacos/nacos-server:v3.1.1-slim
+    container_name: java25-lab-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      # Required by 3.x even with auth off. Public demo value, not a secret.
+      NACOS_AUTH_TOKEN: amF2YTI1LWxhYi1kZW1vLXRva2VuLW5vdC1hLXNlY3JldC0wMDAw
+      NACOS_AUTH_IDENTITY_KEY: lab
+      NACOS_AUTH_IDENTITY_VALUE: lab
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      JVM_XMN: 256m
+    # The client derives the gRPC port as HTTP port + 1000.
+    ports: ["127.0.0.1:18848:8848", "127.0.0.1:19848:9848"]
+    healthcheck:
+      test: [CMD-SHELL, "curl -fs http://127.0.0.1:8080/v3/console/health/readiness"]
+      interval: 3s
+      retries: 60
+  xxl-job:
+    profiles: [smoke]
+    image: xuxueli/xxl-job-admin:3.5.0
+    platform: linux/amd64   # no arm64 image; Docker Desktop emulates it
+    container_name: java25-lab-xxl-job
+    depends_on: { mysql: { condition: service_healthy } }
+    environment:
+      PARAMS: >-
+        --spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false
+        --spring.datasource.username=root --spring.datasource.password=lab
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:18080:8080"]

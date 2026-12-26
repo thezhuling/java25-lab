@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# bin/smoke   Boot 4.2 against real Nacos and XXL-Job servers: start, read a config, register, run one job.
+. "$(dirname "$0")/env.sh"
+DC=(docker compose -f "$ROOT/docker/compose.yml" --profile smoke)
+SQL=$RUNS/xxl-job-3.5.0.sql   # GPL, so it is downloaded and not copied into this MIT repository
+[ -s "$SQL" ] || curl -fsS -o "$SQL" https://raw.githubusercontent.com/xuxueli/xxl-job/3.5.0/doc/db/tables_xxl_job.sql
+APP=
+finish() { [ -z "$APP" ] || { kill "$APP" 2>/dev/null; wait "$APP" 2>/dev/null; } || true; "${DC[@]}" rm -sfv nacos xxl-job >/dev/null 2>&1; }
+trap finish EXIT
+"$ROOT/bin/build" smoke
+docker compose -f "$ROOT/docker/compose.yml" up -d --wait mysql >/dev/null 2>&1
+sql -e 'drop database if exists xxl_job'; sql <"$SQL"
+"${DC[@]}" up -d --wait nacos xxl-job 2>&1 | grep -iE 'error|unhealthy' || true
+wait_http http://127.0.0.1:18080/auth/login 60   # no /xxl-job-admin prefix since 3.5.0
+"$JAVA25_HOME/bin/java" -jar "$ROOT/smoke/target/smoke.jar" >"$RUNS/smoke.log" 2>&1 & APP=$!
+for _ in $(seq 60); do grep -q 'SMOKE .* nacos-discovery' "$RUNS/smoke.log" && break; kill -0 $APP 2>/dev/null || break; sleep 1; done
+grep -h '^SMOKE' "$RUNS/smoke.log" || { echo "SMOKE FAIL: the application did not start, see runs/smoke.log"; tail -30 "$RUNS/smoke.log"; exit 1; }
+# Fixed-rate schedule instead of a click in the console; the row is wiped with the container.
+sql xxl_job -e "update xxl_job_info set executor_handler='smokeJob', schedule_type='FIX_RATE', schedule_conf='3', trigger_status=1, trigger_next_time=unix_timestamp()*1000+5000 where id=1"
+code=
+for _ in $(seq 60); do code=$(sql xxl_job -N -e 'select handle_code from xxl_job_log where handle_code<>0 order by id limit 1'); [ -n "$code" ] && break; sleep 1; done
+reg=$(sql xxl_job -N -e "select count(*) from xxl_job_registry where registry_key='xxl-job-executor-sample'")
+[ "$reg" -gt 0 ] && echo "SMOKE PASS xxl-job-register: $reg address(es)" || echo "SMOKE FAIL xxl-job-register"
+if [ "$code" = 200 ]; then echo "SMOKE PASS xxl-job-run: $(sql xxl_job -N -e 'select handle_msg from xxl_job_log where handle_code=200 order by id limit 1')"
+else echo "SMOKE FAIL xxl-job-run: handle_code=${code:-none}"; sql xxl_job -e 'select trigger_code, left(trigger_msg,400) from xxl_job_log limit 2'; fi
+! grep -q '^SMOKE FAIL' "$RUNS/smoke.log" && [ "$code" = 200 ]

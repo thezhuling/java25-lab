@@ -1,0 +1,2 @@
+404
+{"timestamp":null,"status":404,"error":"Not Found","path":"/quotes/1/"}

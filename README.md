@@ -1,9 +1,58 @@
 # java25-lab
 
-Learning Java 25 and Spring Boot 4.2 by writing one service twice: once the Java 11 / Boot 2.7 way, once the modern way,
-then measuring what actually changed.
+Learning Java 25 and Spring Boot 4.2 by writing one service twice, the Java 11 / Boot 2.7 way and the modern way, then
+measuring what actually changed.
 
 The service is a **quote aggregator**: take a route query, call three simulated suppliers in parallel, merge and compare
 prices, store the result in MySQL, return it. All data is made up.
 
-Work in progress; each lesson arrives as its own pull request.
+## Modules
+
+| Path | What | Stack |
+|---|---|---|
+| `legacy/` | the old way, on purpose, with real migration traps left in | JDK 11, Boot 2.7.18, OpenFeign, MyBatis, Jackson 2, `javax` JAXB |
+| `modern/` | today a plain port; each lesson replaces one part | JDK 25, Boot 4.2.1, RestClient, Spring Data JPA, Jackson 3, `jakarta` JAXB |
+| `mock-supplier/` | three suppliers in one file, no dependencies; latency, error rate, response size and mid-body disconnects are adjustable | JDK 25 |
+| `smoke/` | does Boot 4.2 work with Nacos and XXL-Job? Kept apart so `modern` stays clean | Boot 4.2.1, Spring Cloud Alibaba 2025.1.0.0, XXL-Job 3.5.0 |
+| `samples/` | requests, golden answers of both services, and the list of known differences | |
+
+## Run it
+
+Needs Docker, Maven 3.9, Python 3, JDK 11 and JDK 25 (`JAVA11_HOME` / `JAVA25_HOME` if they are not found).
+
+```bash
+bin/build            # both services, each with its own JDK
+bin/up               # MySQL :13306, mock-supplier :18090, legacy :18011, modern :18025
+bin/samples check    # same requests to both; fails on any difference that is not listed
+bin/bench -a "modern" -b "modern --spring.threads.virtual.enabled=true"
+bin/smoke            # Nacos and XXL-Job round trip, about a minute
+bin/down --all       # stop everything, delete the containers and their data
+```
+
+## Rules for measuring
+
+`bin/bench` enforces them:
+
+1. Change **one** thing. `legacy` against `modern` changes JDK, Boot, ORM and HTTP client at once, so it only shows the overall effect.
+2. Warm up first, then interleave the rounds (A B, B A, ...).
+3. When the ranges of the two sides overlap, the answer is "no difference".
+
+Load generator, database, suppliers and service share one machine, so read the numbers as comparisons, not as capacity.
+
+## What already differs
+
+Same requests, both services straight after the port (`samples/known-differences.json`):
+
+| Difference | Legacy | Modern | Cause |
+|---|---|---|---|
+| `java.util.Date` in UTC | `...00.000+00:00` | `...00.000Z` | Jackson 3 |
+| `"adults": null` for an `int` | 200, stored as 0 | 400 | Jackson 3 refuses null for primitives |
+| `GET /quotes/1/` | 200 | 404 | Spring 6 dropped trailing-slash matching |
+| property order | declaration order | alphabetical | Jackson 3; not a difference once parsed |
+
+The legacy SOAP code relies on `-Dfile.encoding=GB18030`. Start it with UTF-8, the default since JDK 18, and that supplier
+fails without a word in the log.
+
+## License
+
+MIT

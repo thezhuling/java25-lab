@@ -1,0 +1,16 @@
+[
+  {"name": "01-search-ok", "method": "POST", "path": "/quotes", "body": {"from": "HKG", "to": "TPE", "departDate": "2027-03-01", "adults": 2}},
+  {"name": "02-find-ok", "method": "GET", "path": "/quotes/1"},
+  {"name": "03-no-offers", "method": "POST", "path": "/quotes", "body": {"from": "NIL", "to": "TPE", "departDate": "2027-03-01", "adults": 1}},
+  {"name": "04-find-no-offers", "method": "GET", "path": "/quotes/2"},
+  {"name": "05-alpha-rate-limited", "method": "POST", "path": "/quotes", "body": {"from": "LIM", "to": "TPE", "departDate": "2027-03-01", "adults": 1}},
+  {"name": "06-beta-500", "method": "POST", "path": "/quotes", "body": {"from": "ERR", "to": "TPE", "departDate": "2027-03-01", "adults": 1}},
+  {"name": "07-beta-timeout", "method": "POST", "path": "/quotes", "body": {"from": "SLO", "to": "TPE", "departDate": "2027-03-01", "adults": 1}},
+  {"name": "08-alpha-cut-mid-body", "method": "POST", "path": "/quotes", "body": {"from": "CUT", "to": "TPE", "departDate": "2027-03-01", "adults": 1}},
+  {"name": "09-adults-missing", "method": "POST", "path": "/quotes", "body": {"from": "HKG", "to": "NRT", "departDate": "2027-12-31"}},
+  {"name": "10-unknown-field", "method": "POST", "path": "/quotes", "body": {"from": "HKG", "to": "SIN", "departDate": "2028-02-29", "adults": 1, "cabin": "ANY"}},
+  {"name": "11-bad-date", "method": "POST", "path": "/quotes", "body": {"from": "HKG", "to": "TPE", "departDate": "2027-02-30", "adults": 1}},
+  {"name": "12-not-found", "method": "GET", "path": "/quotes/999999"},
+  {"name": "13-trailing-slash", "method": "GET", "path": "/quotes/1/"},
+  {"name": "14-adults-null", "method": "POST", "path": "/quotes", "body": {"from": "HKG", "to": "NRT", "departDate": "2027-12-31", "adults": null}}
+]

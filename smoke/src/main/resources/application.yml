@@ -1,0 +1,7 @@
+server.port: 18031
+spring:
+  application.name: smoke
+  config.import: nacos:smoke.properties
+  cloud.nacos:
+    server-addr: 127.0.0.1:18848
+    discovery.ip: 127.0.0.1
