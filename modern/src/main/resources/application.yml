@@ -1,0 +1,10 @@
+server.port: 18025
+spring:
+  application.name: modern
+  datasource:
+    url: jdbc:mysql://127.0.0.1:13306/quotes_modern?useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: lab
+    hikari.maximum-pool-size: 10
+supplier.url: http://127.0.0.1:18090
+supplier.threads: 48

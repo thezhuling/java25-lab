@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# bin/samples record   Save what each service answers today as the golden samples.
+# bin/samples check    Replay the requests: legacy and modern must match their golden samples, and may differ
+#                      from each other only where samples/known-differences.json says so.
+. "$(dirname "$0")/env.sh"
+sql -e "$(for d in legacy modern; do echo "truncate quotes_$d.quote; truncate quotes_$d.quote_offer;"; done)"
+exec python3 -I "$ROOT/tools/samples.py" "${1:-check}" "$ROOT/samples"

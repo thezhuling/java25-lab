@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Compare two variants of a service. Rules: change ONE thing, warm up, interleave the rounds, and when the
+# ranges of the two sides overlap the answer is "no difference".
+#
+#   bin/bench -a "modern" -b "modern --spring.threads.virtual.enabled=true"
+#   bin/bench -a "modern" -b "modern -XX:+UseCompactObjectHeaders" -c 100 -n 2000 -r 5
+#
+# -X*, -D* and --enable-* tokens go to the JVM, the rest to the application.
+# -c concurrency  -n requests per round  -w warm-up requests per side  -r rounds per side  -l supplier latency ms
+# -p path  -d JSON body ('' = GET)      Needs bin/up first (MySQL and mock-supplier).
+. "$(dirname "$0")/env.sh"
+A=modern B=modern C=50 N=1500 W=4500 R=5 LAT=20 P=/quotes D='{"from":"HKG","to":"TPE","departDate":"2027-03-01","adults":1}'
+while getopts a:b:c:n:w:r:l:p:d: o; do case $o in
+  a) A=$OPTARG;; b) B=$OPTARG;; c) C=$OPTARG;; n) N=$OPTARG;; w) W=$OPTARG;; r) R=$OPTARG;; l) LAT=$OPTARG;; p) P=$OPTARG;; d) D=$OPTARG;; *) exit 2;; esac; done
+[ "${A%% *}" = "${B%% *}" ] || echo "NOTE: ${A%% *} vs ${B%% *} changes JDK, Boot, ORM and HTTP client at once. Overall effect only, not evidence for one feature."
+[ "$A" != "$B" ] || echo "NOTE: A and B are identical (self-test): expect overlapping ranges."
+wait_http http://127.0.0.1:18090/health 1 || { echo "run bin/up first"; exit 1; }
+PIDS=()
+finish() {
+  for s in alpha beta gamma; do curl -s -o /dev/null -X POST "http://127.0.0.1:18090/admin/$s" || true; done
+  [ ${#PIDS[@]} -eq 0 ] || { kill "${PIDS[@]}" 2>/dev/null || true; wait 2>/dev/null || true; }
+}
+trap finish EXIT
+for s in alpha beta gamma; do curl -s -o /dev/null -X POST "http://127.0.0.1:18090/admin/$s?latencyMs=$LAT"; done
+for d in legacy modern; do sql -e "truncate quotes_$d.quote; truncate quotes_$d.quote_offer"; done
+launch() { # label port variant...
+  local label=$1 port=$2 app=$3 jvm=() args=(); shift 3
+  for t in "$@"; do case $t in -X*|-D*|--enable-*) jvm+=("$t");; *) args+=("$t");; esac; done
+  $(jvm_for "$app") ${jvm[@]+"${jvm[@]}"} -jar "$ROOT/$app/target/$app.jar" --server.port="$port" ${args[@]+"${args[@]}"} >"$RUNS/bench-$label.log" 2>&1 & PIDS+=($!)
+}
+launch A 18111 $A; launch B 18112 $B
+wait_http http://127.0.0.1:18111/actuator/health 60; wait_http http://127.0.0.1:18112/actuator/health 60
+echo "A: $A"; echo "B: $B"; echo "concurrency $C, $N requests x $R rounds per side after $W warm-up, suppliers answer in $LAT ms"
+"$JAVA25_HOME/bin/java" "$ROOT/tools/Load.java" http://127.0.0.1:18111 http://127.0.0.1:18112 "$P" "$D" "$C" "$N" "$W" "$R"

@@ -1,0 +1,12 @@
+server.port: 18011
+spring:
+  application.name: legacy
+  datasource:
+    url: jdbc:mysql://127.0.0.1:13306/quotes_legacy?useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: lab
+    hikari.maximum-pool-size: 10
+mybatis.configuration.map-underscore-to-camel-case: true
+supplier.url: http://127.0.0.1:18090
+supplier.threads: 48
+feign.client.config.default: { connectTimeout: 1000, readTimeout: 2000 }
