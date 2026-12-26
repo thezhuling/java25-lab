@@ -1,0 +1,10 @@
+spring:
+  main.banner-mode: "off"
+  datasource.url: jdbc:h2:mem:records
+  jpa.hibernate.ddl-auto: create
+  jpa.open-in-view: false
+logging.level.root: error
+mybatis.configuration.map-underscore-to-camel-case: true
+lab.supplier:
+  url: http://127.0.0.1:18090
+  names: [alpha, beta]

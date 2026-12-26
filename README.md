@@ -14,6 +14,7 @@ prices, store the result in MySQL, return it. All data is made up.
 | `modern/` | today a plain port; each lesson replaces one part | JDK 25, Boot 4.2.1, RestClient, Spring Data JPA, Jackson 3, `jakarta` JAXB |
 | `mock-supplier/` | three suppliers in one file, no dependencies; latency, error rate, response size and mid-body disconnects are adjustable | JDK 25 |
 | `smoke/` | does Boot 4.2 work with Nacos and XXL-Job? Kept apart so `modern` stays clean | Boot 4.2.1, Spring Cloud Alibaba 2025.1.0.0, XXL-Job 3.5.0 |
+| `experiments/` | one small program per lesson, `bin/lesson <name>` | JDK 25, Boot 4.2.1 |
 | `samples/` | requests, golden answers of both services, and the list of known differences | |
 
 ## Run it
@@ -26,6 +27,7 @@ bin/up               # MySQL :13306, mock-supplier :18090, legacy :18011, modern
 bin/samples check    # same requests to both; fails on any difference that is not listed
 bin/bench -a "modern" -b "modern --spring.threads.virtual.enabled=true"
 bin/smoke            # Nacos and XXL-Job round trip, about a minute
+bin/lesson 01-records  # the experiment of one lesson
 bin/down --all       # stop everything, delete the containers and their data
 ```
 
@@ -52,6 +54,15 @@ Same requests, both services straight after the port (`samples/known-differences
 
 The legacy SOAP code relies on `-Dfile.encoding=GB18030`. Start it with UTF-8, the default since JDK 18, and that supplier
 fails without a word in the log.
+
+## Lessons
+
+**01 records.** `bin/lesson 01-records` tries records with Jackson 3, Spring Data JPA, MyBatis and configuration binding.
+Three results worth knowing:
+
+- A missing JSON field for an `int` is 0 in a class but an error in a record, because every constructor argument needs a value.
+- `@Entity` on a record starts and even inserts with Hibernate 7.4; it fails on the first read.
+- MyBatis maps constructor arguments by column position by default. Two string columns in the wrong order swap silently.
 
 ## License
 
