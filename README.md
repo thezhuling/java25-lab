@@ -64,6 +64,14 @@ Three results worth knowing:
 - `@Entity` on a record starts and even inserts with Hibernate 7.4; it fails on the first read.
 - MyBatis maps constructor arguments by column position by default. Two string columns in the wrong order swap silently.
 
+**02 sealed types and pattern matching.** `bin/lesson 02-sealed` adds a fifth kind of supplier result and asks who notices.
+It compiles source text at run time, so a compile error is a printed result.
+
+- A string status, an old enum `switch` statement and any `switch` with a `default` all keep compiling, and handle the new case wrongly in silence.
+- An enum `switch` *expression* is checked as well. What sealed types add is that every case carries its own data.
+- One build reports only the first class with a gap. `-XDshould-stop.ifError=FLOW`, an undocumented javac option, lists them all.
+- Recompile only the type and the old caller throws `MatchException`; with a `default` it stays silent.
+
 ## License
 
 MIT
