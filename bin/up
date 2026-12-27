@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # bin/up   Start MySQL, mock-supplier, legacy (18011) and modern (18025). Logs and pids go to runs/.
 . "$(dirname "$0")/env.sh"
+shared_lock
 "$ROOT/bin/down" >/dev/null
-docker compose -f "$ROOT/docker/compose.yml" up -d --wait mysql 2>&1 | tail -1
+port_free 18090 18011 18025   # before touching MySQL
+docker compose -f "$ROOT/docker/compose.yml" up -d --wait --no-recreate mysql 2>&1 | tail -1
 start() { local n=$1; shift; "$@" >"$RUNS/$n.log" 2>&1 & echo $! >"$RUNS/$n.pid"; }
 start mock-supplier "$JAVA25_HOME/bin/java" -Dsun.net.httpserver.nodelay=true -Dsun.net.httpserver.maxIdleConnections=10000 "$ROOT/mock-supplier/MockSupplier.java"
 start legacy $(jvm_for legacy) -jar "$ROOT/legacy/target/legacy.jar"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # bin/down [--all]   Stop what bin/up started. --all also removes the containers and their data.
 . "$(dirname "$0")/env.sh"
+[ "${1:-}" != --all ] || shared_lock   # --all deletes the MySQL every worktree uses
 for n in legacy modern mock-supplier; do
   f=$RUNS/$n.pid; [ -f "$f" ] || continue
   p=$(cat "$f")

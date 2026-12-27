@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # bin/smoke   Boot 4.2 against real Nacos and XXL-Job servers: start, read a config, register, run one job.
 . "$(dirname "$0")/env.sh"
+exclusive_lock   # fixed container names and ports
 DC=(docker compose -f "$ROOT/docker/compose.yml" --profile smoke)
 SQL=$RUNS/xxl-job-3.5.0.sql   # GPL, so it is downloaded and not copied into this MIT repository
 [ -s "$SQL" ] || curl -fsS -o "$SQL" https://raw.githubusercontent.com/xuxueli/xxl-job/3.5.0/doc/db/tables_xxl_job.sql
@@ -8,9 +9,9 @@ APP=
 finish() { [ -z "$APP" ] || { kill "$APP" 2>/dev/null; wait "$APP" 2>/dev/null; } || true; "${DC[@]}" rm -sfv nacos xxl-job >/dev/null 2>&1; }
 trap finish EXIT
 "$ROOT/bin/build" smoke
-docker compose -f "$ROOT/docker/compose.yml" up -d --wait mysql >/dev/null 2>&1
+docker compose -f "$ROOT/docker/compose.yml" up -d --wait --no-recreate mysql >/dev/null 2>&1
 sql -e 'drop database if exists xxl_job'; sql <"$SQL"
-"${DC[@]}" up -d --wait nacos xxl-job 2>&1 | grep -iE 'error|unhealthy' || true
+"${DC[@]}" up -d --wait --no-recreate nacos xxl-job 2>&1 | grep -iE 'error|unhealthy' || true
 wait_http http://127.0.0.1:18080/auth/login 60   # no /xxl-job-admin prefix since 3.5.0
 "$JAVA25_HOME/bin/java" -jar "$ROOT/smoke/target/smoke.jar" >"$RUNS/smoke.log" 2>&1 & APP=$!
 for _ in $(seq 60); do grep -q 'SMOKE .* nacos-discovery' "$RUNS/smoke.log" && break; kill -0 $APP 2>/dev/null || break; sleep 1; done

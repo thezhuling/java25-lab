@@ -25,3 +25,52 @@ wait_http() { # url seconds
   echo "not up after $2 s: $1" >&2; return 1
 }
 sql() { docker exec -i java25-lab-mysql mysql --default-character-set=utf8mb4 -uroot -plab "$@" 2> >(grep -v 'Using a password' >&2); }
+
+# Locks. All worktrees share one MySQL, the same ports and the same CPU, so the locks live in the shared git directory.
+#   exclusive  a measurement: nothing else may run      shared  builds and functional runs: together, but never during a measurement
+# A lock is a symlink whose target names the owner (pid|start time|who). It counts only while that process lives, so
+# there is nothing to clean up after a crash. Children of the exclusive owner pass, they inherit LAB_LOCK.
+LOCKS=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$RUNS")/lab-locks
+mkdir -p "$LOCKS"
+started() { LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null || true; }
+me() { echo "$$|$(started $$)|$ROOT ${0##*/}"; }
+owner() { # lock file; prints the owner if it is still alive
+  local t pid at; t=$(readlink "$1") || return 0
+  pid=${t%%|*}; at=${t#*|}; at=${at%%|*}
+  [ -n "$at" ] && [ "$(started "$pid")" = "$at" ] && echo "$t" || true
+}
+measuring() { # prints the exclusive owner, unless that is one of our parents
+  local o; o=$(owner "$LOCKS/exclusive"); [ "$o" = "${LAB_LOCK:-}" ] || echo "$o"
+}
+refuse() { echo "REFUSED ${0##*/}: $*" >&2; exit 75; }
+# Register first, look second, on both sides: two processes starting together can both refuse, never both run.
+shared_lock() {
+  ln -sfn "$(me)" "$LOCKS/shared.$$"
+  local o; o=$(measuring)
+  [ -z "$o" ] || { rm -f "$LOCKS/shared.$$"; refuse "a measurement is running: $o"; }
+}
+exclusive_lock() {
+  local o f; o=$(owner "$LOCKS/exclusive")
+  if [ -n "$o" ]; then [ "$o" = "${LAB_LOCK:-}" ] && return; refuse "a measurement is running: $o"; fi
+  rm -f "$LOCKS/exclusive"
+  o=$(me); ln -sn "$o" "$LOCKS/exclusive" 2>/dev/null || refuse "another measurement just started"
+  for f in "$LOCKS"/shared.*; do
+    [ -L "$f" ] || continue
+    if [ -n "$(owner "$f")" ]; then rm -f "$LOCKS/exclusive"; refuse "still running: $(readlink "$f")"; fi
+    rm -f "$f"
+  done
+  export LAB_LOCK=$o
+}
+
+# Ports are fixed, so a health check alone could be answered by the service of another worktree.
+listener() { command -v lsof >/dev/null || refuse "lsof is needed to check ports"; lsof -nP -t -iTCP:"$1" -sTCP:LISTEN 2>/dev/null || true; }
+port_free() { # port...
+  local p l; for p; do l=$(listener "$p")
+    [ -z "$l" ] || refuse "port $p is taken by $(ps -o pid=,command= -p "$(echo $l | tr ' ' ,)" | cut -c1-300)"
+  done
+}
+port_ours() { # name port: the listener must be the process this worktree started
+  local l; l=$(listener "$2")
+  [ -n "$l" ] || refuse "$1 is not running on port $2, run bin/up first"
+  [ "$l" = "$(cat "$RUNS/$1.pid" 2>/dev/null)" ] || refuse "port $2 belongs to pid $l, which is not the $1 of this worktree"
+}

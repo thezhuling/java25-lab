@@ -28,8 +28,13 @@ bin/samples check    # same requests to both; fails on any difference that is no
 bin/bench -a "modern" -b "modern --spring.threads.virtual.enabled=true"
 bin/smoke            # Nacos and XXL-Job round trip, about a minute
 bin/lesson 01-records  # the experiment of one lesson
+bin/lock bin/lesson 01-records  # same, while nothing else may build or run; plain bin/lock shows who holds the lock
 bin/down --all       # stop everything, delete the containers and their data
 ```
+
+Several git worktrees can build at the same time. A measurement (`bin/bench`, `bin/smoke`, `bin/lock <command>`) runs alone:
+the other scripts refuse to start while it runs, and it refuses while they run. The ports are fixed, so only one worktree
+can have its services up; the scripts check that the listener is their own.
 
 ## Rules for measuring
 

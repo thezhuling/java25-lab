@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # bin/lesson 01-records   Build and run the experiment of one lesson.
 . "$(dirname "$0")/env.sh"
+shared_lock
 [ -f "$ROOT/experiments/${1:-}/pom.xml" ] || { echo "usage: bin/lesson <name>, one of:"; ls "$ROOT/experiments"; exit 2; }
 "$ROOT/bin/build" "experiments/$1" >&2
 exec "$JAVA25_HOME/bin/java" -jar "$ROOT"/experiments/"$1"/target/*.jar

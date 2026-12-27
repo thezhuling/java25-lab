@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # bin/build [module...]   Build in parallel, each module with its own JDK. MVN_ARGS is passed through.
 . "$(dirname "$0")/env.sh"
+shared_lock
 [ $# -gt 0 ] || set -- legacy modern
 pids=()
 for m in "$@"; do

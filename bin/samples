@@ -3,5 +3,7 @@
 # bin/samples check    Replay the requests: legacy and modern must match their golden samples, and may differ
 #                      from each other only where samples/known-differences.json says so.
 . "$(dirname "$0")/env.sh"
+shared_lock
+port_ours legacy 18011; port_ours modern 18025; port_ours mock-supplier 18090
 sql -e "$(for d in legacy modern; do echo "truncate quotes_$d.quote; truncate quotes_$d.quote_offer;"; done)"
 exec python3 -I "$ROOT/tools/samples.py" "${1:-check}" "$ROOT/samples"

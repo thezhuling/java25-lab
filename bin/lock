@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# bin/lock bin/lesson 05-virtual-threads   Run a command while nothing else in any worktree may build, run or measure.
+# bin/lock                                 Show who holds what.
+. "$(dirname "$0")/env.sh"
+if [ $# -eq 0 ]; then
+  for f in "$LOCKS"/*; do o=$(owner "$f"); [ -z "$o" ] || echo "$(basename "$f"): $o"; done
+  exit
+fi
+exclusive_lock
+exec "$@"   # same pid, so the lock lasts exactly as long as the command

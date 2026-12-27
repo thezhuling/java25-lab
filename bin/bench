@@ -14,7 +14,9 @@ while getopts a:b:c:n:w:r:l:p:d: o; do case $o in
   a) A=$OPTARG;; b) B=$OPTARG;; c) C=$OPTARG;; n) N=$OPTARG;; w) W=$OPTARG;; r) R=$OPTARG;; l) LAT=$OPTARG;; p) P=$OPTARG;; d) D=$OPTARG;; *) exit 2;; esac; done
 [ "${A%% *}" = "${B%% *}" ] || echo "NOTE: ${A%% *} vs ${B%% *} changes JDK, Boot, ORM and HTTP client at once. Overall effect only, not evidence for one feature."
 [ "$A" != "$B" ] || echo "NOTE: A and B are identical (self-test): expect overlapping ranges."
-wait_http http://127.0.0.1:18090/health 1 || { echo "run bin/up first"; exit 1; }
+exclusive_lock
+port_ours mock-supplier 18090
+port_free 18111 18112
 PIDS=()
 finish() {
   for s in alpha beta gamma; do curl -s -o /dev/null -X POST "http://127.0.0.1:18090/admin/$s" || true; done
