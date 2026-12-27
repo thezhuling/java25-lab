@@ -14,3 +14,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - `@NullMarked` alone changes nothing. The checker finds five problems; fixing one return type moves the problem to its caller, so compile until nothing is left.
 - `@Nullable String[]` means nullable elements in JSpecify and a nullable array with the old Spring annotation. Changing only the import flips the meaning.
 - Zero reports is not zero nulls: Jackson, reflection and unmarked libraries still deliver them. Check at the border.
+
+**05 virtual threads.** `bin/lock bin/lesson 05-virtual-threads`, about a minute; `LAB_SMALL=1` for a quick look. Numbers from one 10-core Mac.
+
+- 10,000 tasks that wait 100 ms: 5.2 s on a pool of 200, 0.12 s with one virtual thread each. With both kinds limited to 200 there is no difference, so the gain is the missing limit, not a faster thread.
+- Pure computation: no difference.
+- macOS stops one process at about 4,070 platform threads. 10,000 waiting virtual threads added 15 OS threads.
+- The scheduler does not preempt: on one carrier, a virtual thread that computes for 300 ms delays the next one by 300 ms.
