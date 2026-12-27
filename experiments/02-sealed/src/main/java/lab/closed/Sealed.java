@@ -44,6 +44,7 @@ public class Sealed {
                     return r;
                 }
             }""";
+    static final String ENUM_ARROWS = ENUM_STATEMENT.replaceAll("case (\\w+): (.*?;) break;", "case $1 -> $2");
     static final String ENUM_EXPRESSION = """
             package q;
             public class Caller {
@@ -96,6 +97,7 @@ public class Sealed {
         section("1 a fifth outcome is added and everything is compiled again");
         rebuilt("P1 string status, if chain", "", "", BY_STRING);
         rebuilt("P2 enum, old switch statement", STATUS, ", TIMEOUT", ENUM_STATEMENT);
+        rebuilt("P2 enum, switch statement with arrows", STATUS, ", TIMEOUT", ENUM_ARROWS);
         rebuilt("P3 enum, switch expression", STATUS, ", TIMEOUT", ENUM_EXPRESSION);
         rebuilt("P4 sealed, switch with default", RESULT, TIMEOUT, SEALED_DEFAULT);
         rebuilt("P5 sealed, switch expression", RESULT, TIMEOUT, SEALED_EXPRESSION);
