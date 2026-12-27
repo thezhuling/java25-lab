@@ -62,6 +62,8 @@ fails without a word in the log.
 
 ## Lessons
 
+Lesson 03 onwards: [experiments/README.md](experiments/README.md).
+
 **01 records.** `bin/lesson 01-records` tries records with Jackson 3, Spring Data JPA, MyBatis and configuration binding.
 Three results worth knowing:
 
