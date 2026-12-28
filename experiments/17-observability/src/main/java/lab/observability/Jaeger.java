@@ -61,7 +61,7 @@ class Jaeger implements AutoCloseable {
 
     private static void remove() {
         try {
-            docker("rm", "-f", NAME);
+            docker("rm", "-f", "-v", NAME); // -v: the image declares a volume
         } catch (Exception e) {
             // nothing to remove
         }
