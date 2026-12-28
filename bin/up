@@ -2,6 +2,9 @@
 # bin/up   Start MySQL, mock-supplier, legacy (18011) and modern (18025). Logs and pids go to runs/.
 . "$(dirname "$0")/env.sh"
 shared_lock
+for m in legacy modern; do
+  [ -f "$ROOT/$m/target/$m.jar" ] || { echo "$m/target/$m.jar is missing, run bin/build $m first" >&2; exit 1; }
+done
 "$ROOT/bin/down" >/dev/null
 port_free 18090 18011 18025   # before touching MySQL
 docker compose -f "$ROOT/docker/compose.yml" up -d --wait --no-recreate mysql 2>&1 | tail -1
