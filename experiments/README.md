@@ -64,3 +64,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - `jcmd <pid> Thread.dump_to_file` lists the waiting virtual threads. On 21.0.8 it has names and stacks only; 25.0.2 adds states and monitors; the owner of a `ReentrantLock` is missing on 25.0.2 and there on 25.0.5.1. It never says "deadlock", you follow the owners yourself.
 - Two dumps 3 s apart tell the faults apart. Saturated: exactly 10 threads in the downstream call for 10 permits, and all 10 replaced. Leaked permits: 21, then 76 threads waiting, none of the first 21 gone, nobody downstream.
 - The default JFR settings record nothing when a virtual thread waits for a lock or a permit on 25.0.5.1. Five contended `synchronized` waits gave five `JavaMonitorEnter` events on 21.0.8 and none on 25.0.5.1.
+
+**12 auto-configuration and modules.** `bin/lesson 12-autoconfig-modules`, under a minute. Every row is a fresh JVM, Boot 2.7.18 against 4.2.1, behaviour only.
+
+- With only `flyway-core`, 2.7.18 creates the table. 4.2.1 starts without a warning, creates nothing, and the condition report never mentions Flyway. Adding `spring-boot-flyway` brings it back.
+- A starter registered only in `spring.factories` works on 2.7.18 and is silently ignored on 4.2.1; `AutoConfiguration.imports` works on both. That key was removed in Boot 3.0, not 4.0, and other keys of the file, such as `ApplicationListener`, are still read.
+- `spring.autoconfigure.exclude` with the old class name of `DataSourceAutoConfiguration` excludes nothing on 4.2.1, yet the report still lists it under exclusions.
+- `spring-boot-starter-classic` raises the candidates from 27 to 295 and the active auto-configurations from 19 to 31, so it is not free of side effects.
