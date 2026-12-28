@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <!-- only for the plugin versions -->
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>lab</groupId>
+  <artifactId>vthread-troubleshooting</artifactId>
+  <version>1</version>
+  <properties>
+    <java.version>25</java.version>
+  </properties>
+  <build>
+    <finalName>vthread-troubleshooting</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-compile</id>
+            <configuration><excludes><exclude>lab/trouble/child/**</exclude></excludes></configuration>
+          </execution>
+          <execution>
+            <!-- some of the child JVMs are a JDK 21 -->
+            <id>child</id>
+            <phase>compile</phase>
+            <goals><goal>compile</goal></goals>
+            <configuration>
+              <release>21</release>
+              <includes><include>lab/trouble/child/**</include></includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive><manifest><mainClass>lab.trouble.Troubleshooting</mainClass></manifest></archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

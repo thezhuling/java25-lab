@@ -57,3 +57,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - A misspelled method, `.` instead of `::`, a wildcard or an abstract interface method gives no error and no rows. While a recording runs, the timing view is empty by default: dump first, or set `jdk.MethodTiming#period=1s`.
 - On a method of 1.9 ns, timing adds about 35 ns per call and tracing about 341 ns. Recording with `default` or `profile` and no method filter: ranges overlap with no recording, no difference.
 - JDK 11 records the same program, and `jfr view hot-methods` of JDK 25 reads the file. Passing `method-timing` to JDK 11 stops the JVM from starting.
+
+**11 troubleshooting virtual threads.** `bin/lesson 11-vthread-troubleshooting`, a bit over a minute; JDK 21 is looked up and skipped if missing, `LAB_OLDER_JDK25=<home of a 25.0.2>` adds that version. `LAB_FAULT=A` (or `B`, `C`) starts the exercise instead: a service with a fault to find from outside. Do not read `Blind.java` first.
+
+- `jstack` and `findDeadlockedThreads` find a deadlock of two platform threads. With two virtual threads neither reports a deadlock, on any version tried (21.0.8, 25.0.2, 25.0.5.1); the same goes for one of each on 25.0.5.1.
+- `jcmd <pid> Thread.dump_to_file` lists the waiting virtual threads. On 21.0.8 it has names and stacks only; 25.0.2 adds states and monitors; the owner of a `ReentrantLock` is missing on 25.0.2 and there on 25.0.5.1. It never says "deadlock", you follow the owners yourself.
+- Two dumps 3 s apart tell the faults apart. Saturated: exactly 10 threads in the downstream call for 10 permits, and all 10 replaced. Leaked permits: 21, then 76 threads waiting, none of the first 21 gone, nobody downstream.
+- The default JFR settings record nothing when a virtual thread waits for a lock or a permit on 25.0.5.1. Five contended `synchronized` waits gave five `JavaMonitorEnter` events on 21.0.8 and none on 25.0.5.1.
