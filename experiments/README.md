@@ -50,3 +50,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - An executor in try-with-resources without cancellation reports the failure only after about 900 ms, because `close()` waits for everyone. A scope waits too: if the tasks ignore interrupts, `join()` throws on time but leaving the block still takes about 900 ms.
 - A limit of 300 ms for the group: `get(300 ms)` on each future never times out and takes about 750 ms. `invokeAll` with a timeout returns on time, with the finished task marked `SUCCESS` and the others cancelled. In 25, `withTimeout` throws, and `get()` on the finished subtask fails as well.
 - A class that uses the preview API, compiled by 25, is refused by JDK 27 even with `--enable-preview`; a plain class from the same `javac` call runs. The simplest source compiles again on 27, the one that uses joiners and exception types does not.
+
+**10 JFR method timing.** `bin/lock bin/lesson 10-jfr`, about a minute and a half; `LAB_SMALL=1` for a quick look. Numbers from one 10-core Mac.
+
+- The built-in `hot-methods` view puts a regex method first, at 17%. Grouped by the first frame of our own, `validFlightNo` leads with 47%. Method timing shows why: 4,001 `Pattern.compile(String)` calls in 100 requests, 1 after the fix. Time fell 39%, allocation per request from 78,880 to 24,160 bytes.
+- A misspelled method, `.` instead of `::`, a wildcard or an abstract interface method gives no error and no rows. While a recording runs, the timing view is empty by default: dump first, or set `jdk.MethodTiming#period=1s`.
+- On a method of 1.9 ns, timing adds about 35 ns per call and tracing about 341 ns. Recording with `default` or `profile` and no method filter: ranges overlap with no recording, no difference.
+- JDK 11 records the same program, and `jfr view hot-methods` of JDK 25 reads the file. Passing `method-timing` to JDK 11 stops the JVM from starting.
