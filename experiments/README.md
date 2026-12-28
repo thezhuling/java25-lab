@@ -99,3 +99,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - `spring.jackson.use-jackson2-defaults=true` restores most of it, not all: `java.sql.Date`, a getter like `getIPhone()` and the old `@JsonSerialize` stay different, and a class with only an all-args constructor can no longer be read until `spring.jackson.mapper.detect-parameter-names=true` is added.
 - One Redis, both versions, default generic serializers: 4.2 reads an old object as a `LinkedHashMap` without an error, 2.7 fails on a new one because `@class` is missing.
 - Sharing the cache works while 4.2 keeps the old Jackson 2 serializers. JDK serialization also works both ways, except that JDK 11 cannot read the result of `Stream.toList()` from JDK 25.
+
+**17 one instrumentation for metrics and traces.** `bin/lesson 17-observability`, needs Docker for Jaeger, about a minute. `LAB_CHECK=modern/target/modern.jar bin/lesson 17-observability` checks the exercise instead and needs the MySQL of `bin/up`.
+
+- Three supplier calls on a plain virtual-thread executor turn one request into 4 traces, and nothing in the log says so. Wrapped with `ContextExecutorService` and a `ContextSnapshotFactory` it is 1 trace with 10 spans. The longest span is the incoming request (426 ms); the span with the most time of its own is the slow supplier (417 ms).
+- Copying the MDC by hand looks right in the log before the call, but the suppliers still get other trace ids, and the id is gone from the log after the first call returns. The wrapper carries `traceId` and `spanId`; other MDC keys need their own accessor.
+- 500 routes as a high-cardinality key make 1 timer, as a low-cardinality key 500 timers and 1500 Prometheus lines. Concatenated `RestClient` addresses stop at 100 timers, and after that even calls with a proper template are not counted.
+- The default sampling kept 104 of 1000 calls while the metric counted all 1000. `management.observations.conventions=open-telemetry` renames the HTTP server metric and some JVM and CPU metrics; `http.client.requests` and `jdbc.query` keep their names.
