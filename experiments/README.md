@@ -92,3 +92,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Added inside those retries (retries with backoff and jitter in an outer bean), a limit of 40 requests at a time recovers in 0.4 to 0.6 s. Every call that arrived in the outage succeeds in the end, but slowly: p99 of the successful calls is 2.65 s. A circuit breaker recovers in 0.3 s and cuts the requests during the outage from 1702 to 134, but only 0.2% of those calls succeed.
 - Jitter helps when calls arrive together: of 600 simultaneous calls, 100 succeed with immediate retries, 380 with backoff, 598 with backoff and jitter.
 - With `@Retryable` and `@ConcurrencyLimit` on the same method, a call keeps its permit while it waits for the retry. This is what 7.1.1 does; the documentation does not promise it.
+
+**16 Jackson 3.** `bin/lesson 16-jackson3`, about 12 s; needs JDK 11 and docker with the image `redis:8.10`. The same classes run on Boot 2.7.18 with Jackson 2.13.5 and on Boot 4.2.1 with Jackson 3.1.9.
+
+- The JSON text changes without an error: `Date` ends in `Z` instead of `+00:00`, and an enum with its own `toString()` is written that way. Alphabetical order applies only to classes without a constructor that takes arguments; a record keeps its declaration order.
+- `spring.jackson.use-jackson2-defaults=true` restores most of it, not all: `java.sql.Date`, a getter like `getIPhone()` and the old `@JsonSerialize` stay different, and a class with only an all-args constructor can no longer be read until `spring.jackson.mapper.detect-parameter-names=true` is added.
+- One Redis, both versions, default generic serializers: 4.2 reads an old object as a `LinkedHashMap` without an error, 2.7 fails on a new one because `@class` is missing.
+- Sharing the cache works while 4.2 keeps the old Jackson 2 serializers. JDK serialization also works both ways, except that JDK 11 cannot read the result of `Stream.toList()` from JDK 25.
