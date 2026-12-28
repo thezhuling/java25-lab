@@ -162,3 +162,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Before every write of MyBatis, Connector/J sends one more query that asks whether the session is read-only, because MyBatis calls `execute()`. Batch inserts of Spring Data JDBC and `JdbcClient` get one too.
 - A wrong field name in JPQL or in a repository method name stops the application at startup. In hand-written SQL, whether native SQL in JPA, `@Query` of Spring Data JDBC, `JdbcClient` or MyBatis, it fails on the first call.
 - One thread, local MySQL, a machine that was not idle (load average 7.67 to 8.41): that price change takes Spring Data JDBC 3.89 times as long as `JdbcClient`, which compares load, change and save with a single `UPDATE`. In everything else the ranges of the other three overlap with `JdbcClient`, so no difference was found.
+
+**30 JPA core: entity states, flush, lazy loading, optimistic locking.** `bin/lesson 30-jpa-core`, needs the MySQL of `bin/up`; `LAB_SQL=1` also turns on Hibernate's own SQL log. `LAB_CHECK=modern/target/modern.jar bin/lesson 30-jpa-core` checks the exercise instead. Behaviour only, no timings. Spring Boot 4.2.1, Hibernate 7.4.18; every count is compared with the counters of the server.
+
+- A setter on a managed entity is enough: the UPDATE goes out at commit, with or without `save()`, and it writes every mapped column. A value changed and changed back sends nothing. `save()` on a detached object copies all its fields, so a field left out becomes `NULL` without an error.
+- Two transactions read the same row, one changes the price from 100 to 120, the other only the note. Without `@Version` both succeed and the price is back at 100. With `@Version` the second one fails at commit and the price stays 120, with the same number of statements.
+- Setting an old version number on a managed entity does not stop a stale edit: it commits and the version goes from 1 to 2. Saving a detached object that carries the old version is rejected.
+- A read-only transaction drops changes to loaded entities silently, even after `flush()`. The same read-only code called inside a writing transaction does write them.
