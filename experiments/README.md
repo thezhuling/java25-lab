@@ -85,3 +85,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - An environment variable for a map entry (`DEMO_LIMITS_ALPHABETA=5`) adds the key `alphabeta` and also changes the existing `alphaBeta` from the file.
 - With `ignoreUnknownFields = false` a misspelled key stops the start if it is in a file or on the command line. In an environment variable or a system property it is still ignored.
 - After a change of issuer the server hands out the new certificate without a restart, but a `RestClient` built earlier fails on every new connection while its pooled connection still works. If the new certificate arrives a quiet period before its key, handshakes fail; with `verify-keys=true` the old certificate stays in use.
+
+**15 retries, concurrency limit, circuit breaker.** `bin/lock bin/lesson 15-retry`, about 160 seconds; `LAB_SMALL=1` for a quick look. Numbers from one Mac, medians of 3 rounds, Spring 7.1.1.
+
+- A supplier that can do 800 requests/s freezes for 1.5 s under 400 calls/s. Without retries it recovers after 0.7 s. With three retries each call becomes 4 requests, and it does not recover within the 3.5 s observed. Backoff and jitter lower the peak but do not save it here: the waits are shorter than the outage, and 4 x 400/s is more than it can do.
+- Added inside those retries (retries with backoff and jitter in an outer bean), a limit of 40 requests at a time recovers in 0.4 to 0.6 s. Every call that arrived in the outage succeeds in the end, but slowly: p99 of the successful calls is 2.65 s. A circuit breaker recovers in 0.3 s and cuts the requests during the outage from 1702 to 134, but only 0.2% of those calls succeed.
+- Jitter helps when calls arrive together: of 600 simultaneous calls, 100 succeed with immediate retries, 380 with backoff, 598 with backoff and jitter.
+- With `@Retryable` and `@ConcurrencyLimit` on the same method, a call keeps its permit while it waits for the retry. This is what 7.1.1 does; the documentation does not promise it.
