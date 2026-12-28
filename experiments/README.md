@@ -78,3 +78,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Moving from `@Bean` methods to `BeanRegistrar` silently drops the inferred `shutdown()` call: 3 of 3 clients closed before, 0 of 3 after. An `AutoCloseable` bean is still closed.
 - With one regular bean, a single injection point without a qualifier never gets the `@Fallback` bean. With two regular beans, a parameter named like the fallback bean selects the fallback.
 - The reference documentation says dependents wait for a `BACKGROUND` bean. On 7.1.1, a dependent declared right after it failed in 36 of 40 starts with `BeanCurrentlyInCreationException`. The count varies from run to run; inject an `ObjectProvider` instead.
+
+**14 configuration: precedence, records, certificate reload.** `bin/lesson 14-config`, about half a minute. Behaviour only, no timings.
+
+- One key in 12 places: a plain `application.yml` outside the jar beats `application-<profile>.yml` inside it. Location is compared first, the profile only decides within one location. "Inside" is a directory at the front of the classpath here.
+- An environment variable for a map entry (`DEMO_LIMITS_ALPHABETA=5`) adds the key `alphabeta` and also changes the existing `alphaBeta` from the file.
+- With `ignoreUnknownFields = false` a misspelled key stops the start if it is in a file or on the command line. In an environment variable or a system property it is still ignored.
+- After a change of issuer the server hands out the new certificate without a restart, but a `RestClient` built earlier fails on every new connection while its pooled connection still works. If the new certificate arrives a quiet period before its key, handshakes fail; with `verify-keys=true` the old certificate stays in use.
