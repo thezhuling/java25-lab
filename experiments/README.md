@@ -28,3 +28,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - On JDK 21, entering a contended `synchronized`, `Object.wait` and waiting for another thread's class initializer all keep the carrier without a `jdk.VirtualThreadPinned` event. On JDK 25 `-Djdk.tracePinnedThreads` prints nothing, so its silence proves nothing.
 - Four cases still keep the carrier on JDK 25: blocking in a static initializer, waiting for another thread to finish one, blocking in a class loader, and blocking in Java code called back from native code. Each one produces an event with a reason.
 - Raising `maxPoolSize` to 256 does not help any of these four, nor the two `synchronized` cases on JDK 21. It helps only `Object.wait` on JDK 21, where the program prints `carrier free` although the scheduler added a thread and the carrier was not given back.
+
+**07 what a thread pool is still good for.** `bin/lock bin/lesson 07-thread-pools`, under two minutes; `LAB_SMALL=1` for a quick look. Numbers from one 10-core Mac.
+
+- Limiting and reusing threads are two things. A downstream that handles 40 calls and lets 60 wait answers all 400 calls behind a pool of 40, and also behind 400 virtual threads with a semaphore of 40. Without a limit it answers 100 and refuses 300, with a cached pool as well as with virtual threads.
+- `spring.threads.virtual.enabled=true` alone does the same to `@Async` without an executor of your own: from 8 at a time and 400 answered to 100 answered and 300 refused. An own `ThreadPoolTaskExecutor` is not affected.
+- `simple.concurrency-limit=40` and `@ConcurrencyLimit(40)` both repair it, but a different thread waits: submitting 400 calls takes 497 ms with the first and 5.8 ms with the second.
+- An `@Async` without a name ignores a plain `ExecutorService` bean unless it is called `taskExecutor`: 60 of 60 blocked calls run on new platform threads, even with the virtual thread switch on. `@Async("ownPool")` uses the pool; `spring.task.execution.mode=force` brings Boot's executor back.
