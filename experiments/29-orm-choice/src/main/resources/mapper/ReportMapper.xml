@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lab.orm.mybatis.ReportMapper">
+  <select id="topCarriers" resultType="lab.orm.model.RouteRank">
+    select origin, destination, carrier, offers, lowest, average, place from (
+      select q.origin, q.destination, o.carrier, count(*) offers, min(o.price) lowest, round(avg(o.price), 2) average,
+             rank() over (partition by q.origin, q.destination order by min(o.price), o.carrier) place
+      from quote q join quote_offer o on o.quote_id = q.id
+      where q.depart_date between #{from} and #{to}
+      group by q.origin, q.destination, o.carrier) ranked
+    where place &lt;= 3
+    order by origin, destination, place
+  </select>
+</mapper>

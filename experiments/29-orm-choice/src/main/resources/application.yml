@@ -1,0 +1,11 @@
+spring:
+  main.banner-mode: "off"
+  datasource:
+    username: root
+    password: lab
+    hikari.maximum-pool-size: 10
+  jpa.open-in-view: false
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration.map-underscore-to-camel-case: true
+logging.level.root: warn

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lab.orm.mybatis.RuleMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="key.id">
+    insert into markup_rule (supplier, carrier, markup, active)
+    values (#{rule.supplier}, #{rule.carrier}, #{rule.markup}, #{rule.active})
+  </insert>
+  <select id="find" resultType="lab.orm.model.Rule">
+    select id, supplier, carrier, markup, active from markup_rule where id = #{id}
+  </select>
+  <update id="updateMarkup">
+    update markup_rule set markup = #{markup} where id = #{id}
+  </update>
+  <delete id="delete">
+    delete from markup_rule where id = #{id}
+  </delete>
+</mapper>

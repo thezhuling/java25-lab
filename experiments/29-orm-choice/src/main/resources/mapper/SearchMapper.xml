@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lab.orm.mybatis.SearchMapper">
+  <select id="find" resultType="lab.orm.model.Hit">
+    select id, supplier, flight_no, carrier, cabin, price from quote_offer
+    <where>
+      <if test="carrier != null">and carrier = #{carrier}</if>
+      <if test="cabin != null">and cabin = #{cabin}</if>
+      <if test="maxPrice != null">and price &lt;= #{maxPrice}</if>
+      <if test="!suppliers.isEmpty()">
+        and supplier in <foreach collection="suppliers" item="s" open="(" separator="," close=")">#{s}</foreach>
+      </if>
+    </where>
+    order by price, id limit 20
+  </select>
+</mapper>

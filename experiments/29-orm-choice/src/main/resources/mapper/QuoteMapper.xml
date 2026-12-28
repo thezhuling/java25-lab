@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lab.orm.mybatis.QuoteMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="key.id">
+    insert into quote (origin, destination, depart_date, adults)
+    values (#{quote.origin}, #{quote.destination}, #{quote.departDate}, #{quote.adults})
+  </insert>
+  <insert id="insertOffers">
+    insert into quote_offer (quote_id, supplier, flight_no, carrier, cabin, price, depart_at) values
+    <foreach collection="offers" item="o" separator=",">
+      (#{quoteId}, #{o.supplier}, #{o.flightNo}, #{o.carrier}, #{o.cabin}, #{o.price}, #{o.departAt})
+    </foreach>
+  </insert>
+  <resultMap id="quote" type="lab.orm.model.Quote">
+    <constructor>
+      <idArg name="id" column="id" javaType="long"/>
+      <arg name="origin" column="origin" javaType="string"/>
+      <arg name="destination" column="destination" javaType="string"/>
+      <arg name="departDate" column="depart_date" javaType="java.time.LocalDate"/>
+      <arg name="adults" column="adults" javaType="_int"/>
+      <arg name="offers" column="id" select="offersOf" javaType="java.util.Set"/>
+    </constructor>
+  </resultMap>
+  <select id="find" resultMap="quote">
+    select id, origin, destination, depart_date, adults from quote where id = #{id}
+  </select>
+  <select id="offersOf" resultType="lab.orm.model.Offer">
+    select id, supplier, flight_no, carrier, cabin, price, depart_at from quote_offer where quote_id = #{id}
+  </select>
+  <update id="updatePrice">
+    update quote_offer set price = #{price} where id = #{offerId} and quote_id = #{quoteId}
+  </update>
+</mapper>
