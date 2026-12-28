@@ -120,3 +120,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Live heap follows the requests in flight, not the kind of thread: at 3,000 connections with 200 KB each, 885 MB with 3,000 platform threads and 897 MB with virtual threads, and the ranges overlap. Requests that wait for a permit inside the controller cost memory too: 372 MB with 200 permits, against 124 MB with 200 platform threads.
 - `threads.max=10`, `max-connections=20`, `accept-count=10`, 60 clients: 10 run, 10 wait for a thread, 10 wait in the kernel, 30 time out. With virtual threads 20 run and nobody waits for a thread; the other two limits still hold. Process memory follows `-Xmx`: 1,275 MB with 1 GB, 778 MB with 512 MB, for about 4% less throughput.
 - HTTP/2 is not faster by itself: Tomcat runs 20 streams per connection at a time, so 100 requests of 200 ms take about 1,050 ms on one connection, against 231 ms with HTTP/1.1 on 100 connections. Raising `maxConcurrentStreamExecution` to 100 gives about 225 ms.
+
+**20 API design.** `bin/lesson 20-api-design` runs the same bytecode on Boot 2.7.18 and 4.2.1, then the new features on 4.2.1.
+
+- Two versions of one endpoint, request without a version: 400 by default, 1.0 with `default=1.0`, and silently the newest one, 2.0, with `required=false` and no default.
+- With the version in a header, Spring adds no `Vary`: a small cache in the experiment hands the 1.0 answer to a client that asked for 2.0. A query parameter or a path segment does not have this problem, nor does the header once `Vary` is set by hand.
+- With default settings only the trailing slash differs between 2.7 and 4.2: 200 became 404. An old service with `ant_path_matcher` also loses double slashes, and with suffix patterns `/airports/HKG.json` still answers 200 but the parameter changes from `HKG` to `HKG.json`.
+- `UrlHandlerFilter.wrapRequest` keeps every tested client working. A 308 is followed only by the `RestClient.Builder` that Boot injects; `RestClient.create()` neither follows it nor throws.
