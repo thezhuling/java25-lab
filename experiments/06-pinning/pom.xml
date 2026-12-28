@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <!-- only for the plugin versions -->
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+  <groupId>lab</groupId>
+  <artifactId>pinning</artifactId>
+  <version>1</version>
+  <properties>
+    <java.version>25</java.version>
+  </properties>
+  <build>
+    <finalName>pinning</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-compile</id>
+            <configuration><excludes><exclude>lab/pinning/child/**</exclude></excludes></configuration>
+          </execution>
+          <execution>
+            <!-- the child JVMs run these classes on JDK 21 as well -->
+            <id>child</id>
+            <phase>compile</phase>
+            <goals><goal>compile</goal></goals>
+            <configuration>
+              <release>21</release>
+              <includes><include>lab/pinning/child/**</include></includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive><manifest><mainClass>lab.pinning.Pinning</mainClass></manifest></archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- two versions of one artifact cannot both be dependencies, so they are only copied -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/drivers</outputDirectory>
+              <artifactItems>
+                <artifactItem><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><version>8.0.33</version><destFileName>8.0.33.jar</destFileName></artifactItem>
+                <artifactItem><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><version>26.10.0</version><destFileName>26.10.0.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

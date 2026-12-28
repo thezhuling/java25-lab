@@ -21,3 +21,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Pure computation: no difference.
 - macOS stops one process at about 4,070 platform threads. 10,000 waiting virtual threads added 15 OS threads.
 - The scheduler does not preempt: on one carrier, a virtual thread that computes for 300 ms delays the next one by 300 ms.
+
+**06 pinning.** `bin/lock bin/lesson 06-pinning`, about a minute. Needs the MySQL of `bin/up` and a JDK 21 (`JAVA21_HOME`). Numbers from one 10-core Mac.
+
+- 40 virtual threads, each with its own connection, run `SELECT SLEEP(0.2)` on 2 carriers. JDK 21 with Connector/J 8.0.33 takes 4063 ms; the floor is 40 / 2 batches x 200 ms = 4000 ms. A newer driver (26.10.0) or JDK 25 alone brings it to about 205 ms, and doing both adds nothing.
+- On JDK 21, entering a contended `synchronized`, `Object.wait` and waiting for another thread's class initializer all keep the carrier without a `jdk.VirtualThreadPinned` event. On JDK 25 `-Djdk.tracePinnedThreads` prints nothing, so its silence proves nothing.
+- Four cases still keep the carrier on JDK 25: blocking in a static initializer, waiting for another thread to finish one, blocking in a class loader, and blocking in Java code called back from native code. Each one produces an event with a reason.
+- Raising `maxPoolSize` to 256 does not help any of these four, nor the two `synchronized` cases on JDK 21. It helps only `Object.wait` on JDK 21, where the program prints `carrier free` although the scheduler added a thread and the carrier was not given back.
