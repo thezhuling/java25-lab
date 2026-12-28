@@ -1,0 +1,39 @@
+package old;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.MySQLContainer;
+
+class OldQuoteTest {
+    @WebMvcTest
+    static class Slice {
+        @Autowired MockMvc mvc;
+        @MockBean Runnable service;
+
+        @Test
+        void find() throws Exception { mvc.perform(get("/quotes/1")).andExpect(status().isOk()); }
+    }
+
+    @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+    @AutoConfigureMockMvc
+    static class Full {
+        static MySQLContainer<?> db = new MySQLContainer<>("mysql:8.4");
+        @LocalServerPort int port;
+        @Autowired TestRestTemplate http;
+    }
+
+    @DataJpaTest
+    static class Jpa { }
+}

@@ -106,3 +106,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - Copying the MDC by hand looks right in the log before the call, but the suppliers still get other trace ids, and the id is gone from the log after the first call returns. The wrapper carries `traceId` and `spanId`; other MDC keys need their own accessor.
 - 500 routes as a high-cardinality key make 1 timer, as a low-cardinality key 500 timers and 1500 Prometheus lines. Concatenated `RestClient` addresses stop at 100 timers, and after that even calls with a proper template are not counted.
 - The default sampling kept 104 of 1000 calls while the metric counted all 1000. `management.observations.conventions=open-telemetry` renames the HTTP server metric and some JVM and CPU metrics; `http.client.requests` and `jdbc.query` keep their names.
+
+**18 testing.** `bin/lock bin/lesson 18-testing`, about five minutes, needs Docker; `LAB_SMALL=1` runs every timing once. Numbers from one Mac and a very small application.
+
+- An exception nobody handles: in a mock environment `MockMvc` throws, but `RestTestClient` returns 500 with the exception text as the body. Only a real port gives Boot's error JSON, so asserting that JSON in a mock environment is pointless.
+- Five test classes with the same `@MockitoBean` share one context. Give the mock fields different names and there are five. Swapping the HTTP client makes no difference in time.
+- A static `@Container` in a common base class breaks the second test class with `Connection refused`. As a `@Bean` with `@ServiceConnection`, both classes pass on one context and one container. Three classes with three different contexts take 21.3 s with a container each, 9.3 s when they share one static container that no test class stops.
+- H2 in MySQL mode accepts `ABC` and `abc` under a unique key, reads the new value inside a running transaction, and shows no deadlock. MySQL 8.4 with `utf8mb4_unicode_ci` reports a duplicate, repeats the old value, and deadlocks.
