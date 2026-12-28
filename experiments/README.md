@@ -35,3 +35,11 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - `spring.threads.virtual.enabled=true` alone does the same to `@Async` without an executor of your own: from 8 at a time and 400 answered to 100 answered and 300 refused. An own `ThreadPoolTaskExecutor` is not affected.
 - `simple.concurrency-limit=40` and `@ConcurrencyLimit(40)` both repair it, but a different thread waits: submitting 400 calls takes 497 ms with the first and 5.8 ms with the second.
 - An `@Async` without a name ignores a plain `ExecutorService` bean unless it is called `taskExecutor`: 60 of 60 blocked calls run on new platform threads, even with the virtual thread switch on. `@Async("ownPool")` uses the pool; `spring.task.execution.mode=force` brings Boot's executor back.
+
+**08 scoped values.** `bin/lesson 08-scoped-values`, a few seconds; it uses an in-memory database. Only what a task can read, no timings.
+
+- A thread pool, a virtual thread per task, `new Thread` and `CompletableFuture` all start without the caller's `ThreadLocal`, MDC or scoped value. Only `StructuredTaskScope.fork` passes a scoped value on, and that API is still a preview in JDK 25. Without it, read the value before the submit and bind it again inside the task.
+- `InheritableThreadLocal` is right with one new thread per task and wrong on a pool: with one worker, requests A, B and C all read A.
+- When `CallerRunsPolicy` runs the task in the submitting thread, a final `MDC.clear()` wipes the submitter's own MDC. Putting the previous map back avoids that; a scoped value restores itself.
+- Caching an object in a `ThreadLocal`, 1000 tasks: 8 objects on a pool of 8, 1000 with a virtual thread per task.
+- `spring.task.execution.propagate-context=true` alone did not carry the MDC to `@Async`. It did after `Slf4jThreadLocalAccessor` was registered by hand; a `TaskDecorator` bean also works.
