@@ -71,3 +71,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - A starter registered only in `spring.factories` works on 2.7.18 and is silently ignored on 4.2.1; `AutoConfiguration.imports` works on both. That key was removed in Boot 3.0, not 4.0, and other keys of the file, such as `ApplicationListener`, are still read.
 - `spring.autoconfigure.exclude` with the old class name of `DataSourceAutoConfiguration` excludes nothing on 4.2.1, yet the report still lists it under exclusions.
 - `spring-boot-starter-classic` raises the candidates from 27 to 295 and the active auto-configurations from 19 to 31, so it is not free of side effects.
+
+**13 container: BeanRegistrar, fallback beans, background initialization.** `bin/lesson 13-container`, about 20 seconds. Spring Boot 4.2.1, Spring Framework 7.1.1. The AOT part only generates sources; it does not compile or run them.
+
+- All three programmatic ways follow the configuration from 3 to 5 suppliers, and `BeanRegistrar` is not the shortest: 11 lines, against 9 for a `BeanDefinitionRegistryPostProcessor` written as a lambda. The difference is AOT: with a lambda as supplier, only `BeanRegistrar` gets through code generation. `ImportBeanDefinitionRegistrar` with plain constructor arguments works too, but not with a `Duration` among them.
+- Moving from `@Bean` methods to `BeanRegistrar` silently drops the inferred `shutdown()` call: 3 of 3 clients closed before, 0 of 3 after. An `AutoCloseable` bean is still closed.
+- With one regular bean, a single injection point without a qualifier never gets the `@Fallback` bean. With two regular beans, a parameter named like the fallback bean selects the fallback.
+- The reference documentation says dependents wait for a `BACKGROUND` bean. On 7.1.1, a dependent declared right after it failed in 36 of 40 starts with `BeanCurrentlyInCreationException`. The count varies from run to run; inject an `ObjectProvider` instead.
