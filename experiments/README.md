@@ -43,3 +43,10 @@ Each line is something the experiment prints. `P1`, `P2`, ... in the output are 
 - When `CallerRunsPolicy` runs the task in the submitting thread, a final `MDC.clear()` wipes the submitter's own MDC. Putting the previous map back avoids that; a scoped value restores itself.
 - Caching an object in a `ThreadLocal`, 1000 tasks: 8 objects on a pool of 8, 1000 with a virtual thread per task.
 - `spring.task.execution.propagate-context=true` alone did not carry the MDC to `@Async`. It did after `Slf4jThreadLocalAccessor` was registered by hand; a `TaskDecorator` bean also works.
+
+**09 structured concurrency (preview in 25).** `bin/lesson 09-structured-concurrency`, about 20 seconds. Set `LAB_NEWER_JDK` to the home of a newer JDK to also run the cross-version check; the last bullet was measured with JDK 27.
+
+- One of three suppliers fails after 100 ms. With `CompletableFuture`, joining the failing one first, two tasks are still running when the caller finds out, and both run to completion even after `cancel(true)`. With a `StructuredTaskScope` none is running once the block is left, and the other two were interrupted.
+- An executor in try-with-resources without cancellation reports the failure only after about 900 ms, because `close()` waits for everyone. A scope waits too: if the tasks ignore interrupts, `join()` throws on time but leaving the block still takes about 900 ms.
+- A limit of 300 ms for the group: `get(300 ms)` on each future never times out and takes about 750 ms. `invokeAll` with a timeout returns on time, with the finished task marked `SUCCESS` and the others cancelled. In 25, `withTimeout` throws, and `get()` on the finished subtask fails as well.
+- A class that uses the preview API, compiled by 25, is refused by JDK 27 even with `--enable-preview`; a plain class from the same `javac` call runs. The simplest source compiles again on 27, the one that uses joiners and exception types does not.
