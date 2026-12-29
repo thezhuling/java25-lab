@@ -36,16 +36,16 @@ interface SupplierBodies {
     private Date expires;
 
     Offer toOffer() {
-      Offer o = new Offer();
-      o.setFlightNo(flight);
-      o.setCarrier(airline);
-      o.setCabin(cabin);
-      o.setPrice(BigDecimal.valueOf(amountCents, 2));
-      o.setCurrency(currency);
-      o.setBaggage(baggage);
-      o.setDepartAt(departure);
-      o.setValidUntil(expires);
-      return o;
+      return new Offer(
+          null,
+          flight,
+          airline,
+          cabin,
+          BigDecimal.valueOf(amountCents, 2),
+          currency,
+          baggage,
+          departure,
+          expires);
     }
   }
 }

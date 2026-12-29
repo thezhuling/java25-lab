@@ -19,37 +19,35 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class QuoteAggregator {
   private static final Comparator<Offer> BEST_FIRST =
-      Comparator.comparing(Offer::getPrice)
-          .thenComparing(Offer::getSupplier)
-          .thenComparing(Offer::getFlightNo);
+      Comparator.comparing(Offer::price)
+          .thenComparing(Offer::supplier)
+          .thenComparing(Offer::flightNo);
 
   private final SupplierGateway gateway;
   private final ExecutorService supplierPool;
   private final QuoteStore store;
 
   public Quote search(QuoteQuery q) {
-    String from = q.getFrom(), to = q.getTo(), date = q.getDepartDate().toString();
+    String from = q.from(), to = q.to(), date = q.departDate().toString();
     List<CompletableFuture<SupplierResult>> calls =
         Arrays.asList(
             CompletableFuture.supplyAsync(() -> gateway.alpha(from, to, date), supplierPool),
             CompletableFuture.supplyAsync(() -> gateway.beta(from, to, date), supplierPool),
             CompletableFuture.supplyAsync(() -> gateway.gamma(from, to, date), supplierPool));
+
     List<SupplierResult> results =
         calls.stream().map(CompletableFuture::join).collect(Collectors.toList());
 
-    Quote quote = new Quote();
-    quote.setFrom(from);
-    quote.setTo(to);
-    quote.setDepartDate(q.getDepartDate());
-    quote.setAdults(Math.max(1, q.getAdults()));
-    quote.setSuppliers(results);
-    quote.setOffers(
+    List<Offer> offers =
         results.stream()
-            .flatMap(r -> r.getOffers().stream())
+            .flatMap(r -> r.offers().stream())
             .sorted(BEST_FIRST)
-            .collect(Collectors.toList()));
-    quote.setCheapest(quote.getOffers().isEmpty() ? null : quote.getOffers().get(0));
-    store.save(quote);
-    return quote;
+            .collect(Collectors.toList());
+
+    Offer offer = offers.isEmpty() ? null : offers.getFirst();
+
+    Quote quote =
+        new Quote(null, from, to, q.departDate(), Math.max(1, q.adults()), offer, offers, results);
+    return store.save(quote);
   }
 }

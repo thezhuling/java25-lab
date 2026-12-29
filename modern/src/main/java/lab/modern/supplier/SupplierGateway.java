@@ -71,8 +71,7 @@ public class SupplierGateway {
 
   private SupplierResult guard(String name, Callable<List<Offer>> call) {
     try {
-      List<Offer> offers = call.call();
-      offers.forEach(o -> o.setSupplier(name));
+      List<Offer> offers = call.call().stream().map(o -> o.withSupplier(name)).toList();
       return SupplierResult.of(name, offers.isEmpty() ? "NO_OFFERS" : "OK", offers);
     } catch (Exception e) {
       log.debug("{} failed", name, e);

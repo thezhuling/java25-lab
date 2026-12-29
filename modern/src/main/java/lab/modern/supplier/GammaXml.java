@@ -56,15 +56,18 @@ class GammaXml {
             CONTEXT.createUnmarshaller().unmarshal(new StringReader(new String(body, GB18030)));
     List<Offer> offers = new ArrayList<>();
     for (Fare f : e.body.response.fares) {
-      Offer o = new Offer();
-      o.setFlightNo(f.flightNo);
-      o.setCarrier(f.carrier);
-      o.setCabin(f.cabin);
-      o.setPrice(f.price);
-      o.setCurrency(f.currency);
-      o.setBaggage(f.baggage);
-      o.setDepartAt(LocalDateTime.parse(f.departAt));
-      o.setValidUntil(f.validUntil);
+      Offer o =
+          new Offer(
+              null,
+              f.flightNo,
+              f.carrier,
+              f.cabin,
+              f.price,
+              f.currency,
+              f.baggage,
+              LocalDateTime.parse(f.departAt),
+              f.validUntil);
+
       offers.add(o);
     }
     return offers;

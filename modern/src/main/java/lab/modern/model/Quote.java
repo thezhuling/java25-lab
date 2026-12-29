@@ -2,18 +2,23 @@ package lab.modern.model;
 
 import java.time.LocalDate;
 import java.util.List;
-import lombok.Data;
 
-@Data
-public class Quote {
-  private Long id;
-  private String from;
-  private String to;
-  private LocalDate departDate;
-  private int adults;
-  private Offer cheapest;
-  private List<Offer> offers;
+public record Quote(
+    Long id,
+    String from,
+    String to,
+    LocalDate departDate,
+    int adults,
+    Offer cheapest,
+    List<Offer> offers,
+    List<SupplierResult> suppliers) {
 
-  /** Only filled right after a search; not stored. */
-  private List<SupplierResult> suppliers;
+  public Quote {
+    offers = List.copyOf(offers);
+    suppliers = suppliers == null ? null : List.copyOf(suppliers);
+  }
+
+  public Quote withId(Long id) {
+    return new Quote(id, from, to, departDate, adults, cheapest, offers, suppliers);
+  }
 }

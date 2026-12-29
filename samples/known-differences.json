@@ -8,5 +8,5 @@
   "09-adults-missing": {"paths": ["$.cheapest.validUntil", "$.offers[].validUntil"], "why": "java.util.Date in UTC: Jackson 2 writes +00:00, Jackson 3 writes Z. Same instant, different text."},
   "10-unknown-field": {"paths": ["$.cheapest.validUntil", "$.offers[].validUntil"], "why": "java.util.Date in UTC: Jackson 2 writes +00:00, Jackson 3 writes Z. Same instant, different text."},
   "13-trailing-slash": {"paths": ["$status"], "why": "Spring 6 stopped matching a trailing slash: 200 became 404."},
-  "14-adults-null": {"paths": ["$status"], "why": "null for an int: Jackson 2 stores 0, Jackson 3 refuses, so 200 became 400. Kept last because only legacy stores a row, which would shift later ids."}
+  "14-adults-null": {"paths": ["$.cheapest.validUntil", "$.offers[].validUntil"], "why": "java.util.Date in UTC: Jackson 2 writes +00:00, Jackson 3 writes Z. Same instant, different text."}
 }

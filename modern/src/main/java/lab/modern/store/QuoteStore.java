@@ -14,16 +14,18 @@ public class QuoteStore {
   private final QuoteRows rows;
 
   @Transactional
-  public void save(Quote quote) {
+  public Quote save(Quote quote) {
     QuoteRow row = new QuoteRow();
     BeanUtils.copyProperties(quote, row, "id", "offers");
-    for (Offer offer : quote.getOffers()) {
+    for (Offer offer : quote.offers()) {
       OfferRow o = new OfferRow();
       BeanUtils.copyProperties(offer, o);
       o.setQuote(row);
       row.getOffers().add(o);
     }
-    quote.setId(rows.save(row).getId());
+
+    Long id = rows.save(row).getId();
+    return quote.withId(id);
   }
 
   @Transactional(readOnly = true)
@@ -32,18 +34,29 @@ public class QuoteStore {
   }
 
   private static Quote toQuote(QuoteRow row) {
-    Quote quote = new Quote();
-    BeanUtils.copyProperties(row, quote, "offers");
     List<Offer> offers =
         row.getOffers().stream()
-            .map(o -> {
-              Offer offer = new Offer();
-              BeanUtils.copyProperties(o, offer);
-              return offer;
-            })
+            .map(o ->
+                new Offer(
+                    o.getSupplier(),
+                    o.getFlightNo(),
+                    o.getCarrier(),
+                    o.getCabin(),
+                    o.getPrice(),
+                    o.getCurrency(),
+                    o.getBaggage(),
+                    o.getDepartAt(),
+                    o.getValidUntil()))
             .toList();
-    quote.setOffers(offers);
-    quote.setCheapest(offers.isEmpty() ? null : offers.getFirst());
-    return quote;
+
+    return new Quote(
+        row.getId(),
+        row.getFrom(),
+        row.getTo(),
+        row.getDepartDate(),
+        row.getAdults(),
+        offers.isEmpty() ? null : offers.getFirst(),
+        offers,
+        null);
   }
 }

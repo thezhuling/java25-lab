@@ -2,22 +2,14 @@ package lab.modern.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
-import lombok.Data;
 
-@Data
-public class SupplierResult {
-  private String name;
+public record SupplierResult(String name, String status, @JsonIgnore List<Offer> offers) {
 
-  /** OK, NO_OFFERS, RATE_LIMITED or FAILED. */
-  private String status;
-
-  @JsonIgnore private List<Offer> offers;
+  public SupplierResult {
+    offers = List.copyOf(offers);
+  }
 
   public static SupplierResult of(String name, String status, List<Offer> offers) {
-    SupplierResult r = new SupplierResult();
-    r.name = name;
-    r.status = status;
-    r.offers = offers;
-    return r;
+    return new SupplierResult(name, status, offers);
   }
 }
