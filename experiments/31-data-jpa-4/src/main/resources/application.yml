@@ -1,0 +1,13 @@
+spring:
+  main:
+    banner-mode: "off"
+    web-application-type: none   # the child for open-in-view overrides this
+  datasource:
+    url: jdbc:mysql://127.0.0.1:13306/lesson_31?useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: lab
+    hikari.maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    properties.hibernate.session_factory.statement_inspector: lab.data.Caller
+logging.level.root: error
