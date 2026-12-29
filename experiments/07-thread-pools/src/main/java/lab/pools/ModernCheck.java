@@ -19,12 +19,15 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 07-thread-pools Starts modern on a random port against suppliers that count, sends 100 searches
- * at once (300 supplier calls), and does that with supplier.max-concurrency=48 and =1000. Needs the
- * MySQL of bin/up. LAB_CHECK_ARGS go to modern.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 07-thread-pools
+/// ```
+///
+/// Starts modern on a random port against suppliers that count, sends 100 searches at once (300
+/// supplier calls), and does that with supplier.max-concurrency=48 and =1000. Needs the MySQL of
+/// bin/up. LAB_CHECK_ARGS go to modern.
 class ModernCheck {
   static final int SEARCHES = 100, LATENCY_MS = 200;
   static final AtomicInteger now = new AtomicInteger(), max = new AtomicInteger();

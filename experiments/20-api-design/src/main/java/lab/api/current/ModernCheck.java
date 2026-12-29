@@ -15,11 +15,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.cfg.JsonNodeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 20-api-design Starts modern on a random port with its own database lesson_20 in the MySQL of
- * bin/up, which is dropped afterwards. The old answers are compared with samples/golden/modern.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 20-api-design
+/// ```
+///
+/// Starts modern on a random port with its own database lesson_20 in the MySQL of bin/up, which is
+/// dropped afterwards. The old answers are compared with samples/golden/modern.
 class ModernCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

@@ -11,11 +11,14 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern bin/lesson 24-feign-migration
- * Builds copies of modern under runs/: one as it is, and five with one mistake each.
- * SupplierContractTest has to notice all five. Needs no database and no Docker.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern bin/lesson 24-feign-migration
+/// ```
+///
+/// Builds copies of modern under runs/: one as it is, and five with one mistake each.
+/// SupplierContractTest has to notice all five. Needs no database and no Docker.
 class ExerciseCheck {
   static final String TEST = "SupplierContractTest";
   static int failed;

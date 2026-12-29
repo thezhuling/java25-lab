@@ -6,11 +6,14 @@ import java.util.Comparator;
 import java.util.List;
 import lab.bulk.check.ModernProbe;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 33-bulk-write Starts modern on a random port with the database lesson_33, which is dropped
- * afterwards. The URL below has no rewriteBatchedStatements: it must come from another property.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 33-bulk-write
+/// ```
+///
+/// Starts modern on a random port with the database lesson_33, which is dropped afterwards. The URL
+/// below has no rewriteBatchedStatements: it must come from another property.
 class ExerciseCheck {
   static int failed;
 

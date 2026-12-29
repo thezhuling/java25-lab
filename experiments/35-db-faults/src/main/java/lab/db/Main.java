@@ -13,11 +13,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
-/**
- * Lesson 35. LAB_SMALL=1 runs one round instead of three. The timeouts run in the first round only.
- * LAB_CHECK=modern/target/modern.jar checks the exercise, with LAB_BLIND=1 it shows five faults
- * without naming them.
- */
+/// Lesson 35. The timeouts run in the first round only.
+///
+/// - LAB_SMALL=1 runs one round instead of three.
+/// - LAB_CHECK=modern/target/modern.jar checks the exercise, with LAB_BLIND=1 it shows five faults
+///   without naming them.
 public class Main {
   static final Set<Process> children = ConcurrentHashMap.newKeySet();
   static final Map<String, Map<String, List<String>>> all = new LinkedHashMap<>();

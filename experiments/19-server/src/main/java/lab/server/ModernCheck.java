@@ -18,11 +18,14 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_HEAP=256m LAB_CHECK=modern/target/modern.jar
- * bin/lesson 19-server Starts modern on a random port with -Xmx$LAB_HEAP and its own database
- * lesson_19 in the MySQL of bin/up, dropped afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_HEAP=256m LAB_CHECK=modern/target/modern.jar bin/lesson 19-server
+/// ```
+///
+/// Starts modern on a random port with -Xmx$LAB_HEAP and its own database lesson_19 in the MySQL of
+/// bin/up, dropped afterwards.
 class ModernCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

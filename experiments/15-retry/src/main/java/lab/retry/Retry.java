@@ -9,11 +9,13 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
-/**
- * What retries do to a supplier that is in trouble, and what the annotations really do. Timed
- * variants run in a JVM of their own, in interleaved rounds. Measure with bin/lock bin/lesson
- * 15-retry. LAB_SMALL=1 only checks that it works.
- */
+/// What retries do to a supplier that is in trouble, and what the annotations really do. Timed
+/// variants run in a JVM of their own, in interleaved rounds. LAB_SMALL=1 only checks that it
+/// works. Measure with:
+///
+/// ```
+/// bin/lock bin/lesson 15-retry
+/// ```
 public class Retry {
   static final boolean SMALL = "1".equals(System.getenv("LAB_SMALL"));
   static final int ROUNDS = SMALL ? 1 : 3;

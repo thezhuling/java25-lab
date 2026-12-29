@@ -8,12 +8,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Lesson 33: bulk writes. Needs the MySQL of bin/up; creates the database lesson_33 and drops it,
- * and switches local_infile on for as long as it runs. Measure with bin/lock bin/lesson
- * 33-bulk-write. LAB_SMALL=1 only checks that the program works. LAB_CHECK=modern/target/modern.jar
- * checks the exercise instead.
- */
+/// Lesson 33: bulk writes. Needs the MySQL of bin/up; creates the database lesson_33 and drops it,
+/// and switches local_infile on for as long as it runs. Measure with:
+///
+/// ```
+/// bin/lock bin/lesson 33-bulk-write
+/// ```
+///
+/// - LAB_SMALL=1 only checks that the program works.
+/// - LAB_CHECK=modern/target/modern.jar checks the exercise instead.
 public class Main {
   static final boolean SMALL = "1".equals(System.getenv("LAB_SMALL"));
   static final int ROUNDS = SMALL ? 1 : 4,

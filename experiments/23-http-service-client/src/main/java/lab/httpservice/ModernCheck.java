@@ -21,11 +21,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 23-http-service-client Needs the MySQL of bin/up, uses its own database lesson_23 there and drops
- * it afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 23-http-service-client
+/// ```
+///
+/// Needs the MySQL of bin/up, uses its own database lesson_23 there and drops it afterwards.
 class ModernCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

@@ -14,11 +14,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 27-hikaricp Starts modern on a random port with its own database lesson_27, in which reading a
- * quote takes 40 ms.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 27-hikaricp
+/// ```
+///
+/// Starts modern on a random port with its own database lesson_27, in which reading a quote takes
+/// 40 ms.
 class ModernCheck {
   static final int RATE = 300,
       SECONDS = 8,

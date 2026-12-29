@@ -20,12 +20,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 25-http-faults With LAB_BLIND=1 it shows five faults without naming them; LAB_BLIND=[number it
- * printed] LAB_GUESS=late,drip,... tells how many you got right. Needs the MySQL of bin/up, uses
- * its own database lesson_25 there and drops it afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 25-http-faults
+/// ```
+///
+/// With LAB_BLIND=1 it shows five faults without naming them. This tells how many you got right:
+///
+/// ```
+/// LAB_BLIND=[number it printed] LAB_GUESS=late,drip,...
+/// ```
+///
+/// Needs the MySQL of bin/up, uses its own database lesson_25 there and drops it afterwards.
 class ModernCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

@@ -7,11 +7,14 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/**
- * Not an experiment, this checks the exercise after a build that ran the tests:
- * LAB_CHECK=modern/target bin/lesson 18-testing It only reads the reports and the compiled test
- * classes. It cannot tell whether an assertion is worth anything.
- */
+/// Not an experiment, this checks the exercise after a build that ran the tests:
+///
+/// ```
+/// LAB_CHECK=modern/target bin/lesson 18-testing
+/// ```
+///
+/// It only reads the reports and the compiled test classes. It cannot tell whether an assertion is
+/// worth anything.
 class ExerciseCheck {
   record Suite(String name, int tests, int bad, String xml) {}
 

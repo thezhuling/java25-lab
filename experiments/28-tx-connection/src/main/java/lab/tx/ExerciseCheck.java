@@ -11,11 +11,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import lab.tx.check.ModernProbe;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 28-tx-connection Starts modern twice on a random port with the database lesson_28 and a slow
- * supplier of its own.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 28-tx-connection
+/// ```
+///
+/// Starts modern twice on a random port with the database lesson_28 and a slow supplier of its own.
 class ExerciseCheck {
   static final int REMOTE_MS = 500;
   static final AtomicInteger calls = new AtomicInteger();

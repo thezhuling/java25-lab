@@ -24,11 +24,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 15-retry Starts modern on a random port against suppliers that fail on purpose and counts the
- * requests they get. Needs the MySQL of bin/up. LAB_CHECK_ARGS go to modern.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 15-retry
+/// ```
+///
+/// Starts modern on a random port against suppliers that fail on purpose and counts the requests
+/// they get. Needs the MySQL of bin/up. LAB_CHECK_ARGS go to modern.
 class ModernCheck {
   static final int LIMIT = 48;
 

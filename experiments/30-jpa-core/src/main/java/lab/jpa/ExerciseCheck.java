@@ -6,11 +6,13 @@ import java.util.List;
 import lab.jpa.check.ModernProbe;
 import lab.jpa.check.SqlRecorder;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 30-jpa-core Starts modern on a random port with the database lesson_30, which is dropped
- * afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 30-jpa-core
+/// ```
+///
+/// Starts modern on a random port with the database lesson_30, which is dropped afterwards.
 class ExerciseCheck {
   static int failed;
 

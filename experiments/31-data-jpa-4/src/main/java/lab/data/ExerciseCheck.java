@@ -13,11 +13,13 @@ import java.util.List;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 31-data-jpa-4 Starts modern on a random port with the database lesson_31, which is dropped
- * afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 31-data-jpa-4
+/// ```
+///
+/// Starts modern on a random port with the database lesson_31, which is dropped afterwards.
 class ExerciseCheck {
   static int failed;
 

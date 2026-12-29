@@ -13,11 +13,13 @@ import lab.mix.check.ModernProbe;
 import lab.mix.check.MybatisRecorder;
 import lab.mix.check.SqlRecorder;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 34-jpa-mybatis Starts modern on a random port with the database lesson_34, which is dropped
- * afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 34-jpa-mybatis
+/// ```
+///
+/// Starts modern on a random port with the database lesson_34, which is dropped afterwards.
 class ExerciseCheck {
   static final String LEGACY_SQL =
       "select supplier, flight_no, carrier, cabin, price, currency, baggage, depart_at, valid_until"

@@ -5,10 +5,13 @@ import java.util.concurrent.CompletableFuture;
 import lab.db.Mysql;
 import lab.db.Proxy;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 35-db-faults. It only looks at how modern behaves, any setting that does it is fine.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 35-db-faults
+/// ```
+///
+/// It only looks at how modern behaves, any setting that does it is fine.
 public class ModernCheck {
   static final int STUCK_S = 10, SILENT_S = 45;
   static int failed;

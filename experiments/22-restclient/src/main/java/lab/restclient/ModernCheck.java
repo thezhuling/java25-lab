@@ -19,11 +19,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 22-restclient The suppliers are on 127.0.0.1, ::1 plays an internal service they must not lead
- * to. Needs the MySQL of bin/up, uses its own database lesson_22 there and drops it afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 22-restclient
+/// ```
+///
+/// The suppliers are on 127.0.0.1, ::1 plays an internal service they must not lead to. Needs the
+/// MySQL of bin/up, uses its own database lesson_22 there and drops it afterwards.
 class ModernCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

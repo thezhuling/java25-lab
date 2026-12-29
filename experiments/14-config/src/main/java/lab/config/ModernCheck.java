@@ -16,11 +16,14 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 14-config Starts modern on a random port with good and bad settings, against suppliers that need
- * 700 ms. Needs the MySQL of bin/up. LAB_CHECK_ARGS go to modern.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 14-config
+/// ```
+///
+/// Starts modern on a random port with good and bad settings, against suppliers that need 700 ms.
+/// Needs the MySQL of bin/up. LAB_CHECK_ARGS go to modern.
 class ModernCheck {
   static final int LATENCY_MS = 700;
   static int failed;

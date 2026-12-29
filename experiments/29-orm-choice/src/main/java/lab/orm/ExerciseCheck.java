@@ -5,11 +5,13 @@ import java.nio.file.Path;
 import java.util.List;
 import lab.orm.check.ModernProbe;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 29-orm-choice Starts modern on a random port with the database lesson_29, which is dropped
- * afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 29-orm-choice
+/// ```
+///
+/// Starts modern on a random port with the database lesson_29, which is dropped afterwards.
 class ExerciseCheck {
   static int failed;
 

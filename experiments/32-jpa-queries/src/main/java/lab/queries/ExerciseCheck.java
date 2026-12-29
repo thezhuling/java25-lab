@@ -19,11 +19,14 @@ import java.util.stream.StreamSupport;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 32-jpa-queries Starts modern on a random port with the database lesson_32 in the MySQL of bin/up,
- * which is dropped afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 32-jpa-queries
+/// ```
+///
+/// Starts modern on a random port with the database lesson_32 in the MySQL of bin/up, which is
+/// dropped afterwards.
 class ExerciseCheck {
   static final String SERVER = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";

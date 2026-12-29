@@ -12,11 +12,14 @@ import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 26-jdbc-layers Starts modern on a random port with a pool of one connection and its own database
- * lesson_26, which is dropped afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 26-jdbc-layers
+/// ```
+///
+/// Starts modern on a random port with a pool of one connection and its own database lesson_26,
+/// which is dropped afterwards.
 public class ModernCheck {
   static final Pattern LINE =
       Pattern.compile(

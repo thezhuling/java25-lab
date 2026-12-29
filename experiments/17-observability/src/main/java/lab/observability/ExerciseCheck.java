@@ -12,11 +12,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-/**
- * Not an experiment, this checks the exercise: LAB_CHECK=modern/target/modern.jar bin/lesson
- * 17-observability Starts modern on a random port with its own database lesson_17 in the MySQL of
- * bin/up, which is dropped afterwards.
- */
+/// Not an experiment, this checks the exercise:
+///
+/// ```
+/// LAB_CHECK=modern/target/modern.jar bin/lesson 17-observability
+/// ```
+///
+/// Starts modern on a random port with its own database lesson_17 in the MySQL of bin/up, which is
+/// dropped afterwards.
 class ExerciseCheck {
   static final String MYSQL = "jdbc:mysql://127.0.0.1:13306/",
       OPTIONS = "?useSSL=false&allowPublicKeyRetrieval=true";
