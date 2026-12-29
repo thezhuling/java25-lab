@@ -18,18 +18,20 @@ import lombok.Setter;
 @Getter
 @Setter
 class OfferRow {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private QuoteRow quote;
-    private String supplier;
-    private String flightNo;
-    private String carrier;
-    private String cabin;
-    private BigDecimal price;
-    private String currency;
-    private String baggage;
-    private LocalDateTime departAt;
-    private Date validUntil;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  private QuoteRow quote;
+
+  private String supplier;
+  private String flightNo;
+  private String carrier;
+  private String cabin;
+  private BigDecimal price;
+  private String currency;
+  private String baggage;
+  private LocalDateTime departAt;
+  private Date validUntil;
 }

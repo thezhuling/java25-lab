@@ -11,19 +11,27 @@ import org.apache.ibatis.annotations.Select;
 
 @Mapper
 public interface QuoteMapper {
-    @Insert("insert into quote(origin, destination, depart_date, adults) values (#{from}, #{to}, #{departDate}, #{adults})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
-    void insertQuote(Quote quote);
+  @Insert(
+      "insert into quote(origin, destination, depart_date, adults) values (#{from}, #{to},"
+          + " #{departDate}, #{adults})")
+  @Options(useGeneratedKeys = true, keyProperty = "id")
+  void insertQuote(Quote quote);
 
-    @Insert("<script>insert into quote_offer(quote_id, supplier, flight_no, carrier, cabin, price, currency, baggage, depart_at, valid_until) values "
-            + "<foreach collection='offers' item='o' separator=','>(#{quoteId}, #{o.supplier}, #{o.flightNo}, #{o.carrier}, #{o.cabin}, "
-            + "#{o.price}, #{o.currency}, #{o.baggage}, #{o.departAt}, #{o.validUntil})</foreach></script>")
-    void insertOffers(@Param("quoteId") long quoteId, @Param("offers") List<Offer> offers);
+  @Insert(
+      "<script>insert into quote_offer(quote_id, supplier, flight_no, carrier, cabin, price,"
+          + " currency, baggage, depart_at, valid_until) values <foreach collection='offers'"
+          + " item='o' separator=','>(#{quoteId}, #{o.supplier}, #{o.flightNo}, #{o.carrier},"
+          + " #{o.cabin}, #{o.price}, #{o.currency}, #{o.baggage}, #{o.departAt},"
+          + " #{o.validUntil})</foreach></script>")
+  void insertOffers(@Param("quoteId") long quoteId, @Param("offers") List<Offer> offers);
 
-    @Select("select id, origin as `from`, destination as `to`, depart_date, adults from quote where id = #{id}")
-    Quote findQuote(long id);
+  @Select(
+      "select id, origin as `from`, destination as `to`, depart_date, adults from quote where id ="
+          + " #{id}")
+  Quote findQuote(long id);
 
-    @Select("select supplier, flight_no, carrier, cabin, price, currency, baggage, depart_at, valid_until "
-            + "from quote_offer where quote_id = #{id} order by id")
-    List<Offer> findOffers(long id);
+  @Select(
+      "select supplier, flight_no, carrier, cabin, price, currency, baggage, depart_at, valid_until"
+          + " from quote_offer where quote_id = #{id} order by id")
+  List<Offer> findOffers(long id);
 }
