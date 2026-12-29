@@ -42,9 +42,9 @@ class Samples {
 
   static byte[] soap() {
     return ("<soap:Envelope"
-                + " xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><search"
-                + " xmlns=\"urn:gamma\">"
-                + "<agency>演示旅行社</agency><from>HKG</from><to>TPE</to><date>2027-03-01</date></search></soap:Body></soap:Envelope>")
+            + " xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><search"
+            + " xmlns=\"urn:gamma\">"
+            + "<agency>演示旅行社</agency><from>HKG</from><to>TPE</to><date>2027-03-01</date></search></soap:Body></soap:Envelope>")
         .getBytes(Charset.forName("GB18030"));
   }
 
