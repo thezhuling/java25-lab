@@ -12,6 +12,9 @@ import jdk.jfr.StackTrace;
 @Category("Lab")
 @StackTrace(false)
 public class SupplierCall extends Event {
-    @Label("Supplier") public String supplier;
-    @Label("Offers") public int offers;
+  @Label("Supplier")
+  public String supplier;
+
+  @Label("Offers")
+  public int offers;
 }

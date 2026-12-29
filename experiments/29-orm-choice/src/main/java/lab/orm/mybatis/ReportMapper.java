@@ -7,5 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 interface ReportMapper {
-    List<RouteRank> topCarriers(LocalDate from, LocalDate to);
+  List<RouteRank> topCarriers(LocalDate from, LocalDate to);
 }

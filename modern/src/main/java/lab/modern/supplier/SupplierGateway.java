@@ -14,47 +14,70 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
-/** Plain RestClient with the same timeouts as the Feign version; the HTTP lessons replace this class. */
+/**
+ * Plain RestClient with the same timeouts as the Feign version; the HTTP lessons replace this
+ * class.
+ */
 @Slf4j
 @Component
 public class SupplierGateway {
-    private final RestClient http;
+  private final RestClient http;
 
-    public SupplierGateway(RestClient.Builder builder, @Value("${supplier.url}") String url) {
-        var client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(1)).build();
-        var factory = new JdkClientHttpRequestFactory(client);
-        factory.setReadTimeout(Duration.ofSeconds(2));
-        this.http = builder.baseUrl(url).requestFactory(factory).build();
-    }
+  public SupplierGateway(RestClient.Builder builder, @Value("${supplier.url}") String url) {
+    var client =
+        HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(1))
+            .build();
+    var factory = new JdkClientHttpRequestFactory(client);
+    factory.setReadTimeout(Duration.ofSeconds(2));
+    this.http = builder.baseUrl(url).requestFactory(factory).build();
+  }
 
-    public SupplierResult alpha(String from, String to, String date) {
-        return guard("alpha", () -> get("/alpha/search", from, to, date, SupplierBodies.AlphaBody.class).getOffers());
-    }
+  public SupplierResult alpha(String from, String to, String date) {
+    return guard(
+        "alpha",
+        () -> get("/alpha/search", from, to, date, SupplierBodies.AlphaBody.class).getOffers());
+  }
 
-    public SupplierResult beta(String from, String to, String date) {
-        return guard("beta", () -> get("/beta/search", from, to, date, SupplierBodies.BetaBody.class).getItems().stream()
-                .map(SupplierBodies.BetaItem::toOffer).toList());
-    }
+  public SupplierResult beta(String from, String to, String date) {
+    return guard(
+        "beta",
+        () ->
+            get("/beta/search", from, to, date, SupplierBodies.BetaBody.class).getItems().stream()
+                .map(SupplierBodies.BetaItem::toOffer)
+                .toList());
+  }
 
-    public SupplierResult gamma(String from, String to, String date) {
-        return guard("gamma", () -> GammaXml.parse(http.post().uri("/gamma/soap")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM).body(GammaXml.request(from, to, date))
-                .retrieve().body(byte[].class)));
-    }
+  public SupplierResult gamma(String from, String to, String date) {
+    return guard(
+        "gamma",
+        () ->
+            GammaXml.parse(
+                http.post()
+                    .uri("/gamma/soap")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(GammaXml.request(from, to, date))
+                    .retrieve()
+                    .body(byte[].class)));
+  }
 
-    private <T> T get(String path, String from, String to, String date, Class<T> type) {
-        return http.get().uri(path + "?from={from}&to={to}&date={date}", from, to, date).retrieve().body(type);
-    }
+  private <T> T get(String path, String from, String to, String date, Class<T> type) {
+    return http.get()
+        .uri(path + "?from={from}&to={to}&date={date}", from, to, date)
+        .retrieve()
+        .body(type);
+  }
 
-    private SupplierResult guard(String name, Callable<List<Offer>> call) {
-        try {
-            List<Offer> offers = call.call();
-            offers.forEach(o -> o.setSupplier(name));
-            return SupplierResult.of(name, offers.isEmpty() ? "NO_OFFERS" : "OK", offers);
-        } catch (Exception e) {
-            log.debug("{} failed", name, e);
-            boolean limited = e instanceof HttpClientErrorException.TooManyRequests;
-            return SupplierResult.of(name, limited ? "RATE_LIMITED" : "FAILED", List.of());
-        }
+  private SupplierResult guard(String name, Callable<List<Offer>> call) {
+    try {
+      List<Offer> offers = call.call();
+      offers.forEach(o -> o.setSupplier(name));
+      return SupplierResult.of(name, offers.isEmpty() ? "NO_OFFERS" : "OK", offers);
+    } catch (Exception e) {
+      log.debug("{} failed", name, e);
+      boolean limited = e instanceof HttpClientErrorException.TooManyRequests;
+      return SupplierResult.of(name, limited ? "RATE_LIMITED" : "FAILED", List.of());
     }
+  }
 }

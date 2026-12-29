@@ -10,14 +10,17 @@ import org.apache.ibatis.annotations.Select;
 import org.mybatis.spring.annotation.MapperScan;
 
 public class MybatisProbes {
-    public interface ColumnMapper {
-        @Select("select fare from quote_offer") List<BigDecimal> fares();
+  public interface ColumnMapper {
+    @Select("select fare from quote_offer")
+    List<BigDecimal> fares();
 
-        @Insert("insert into markup_rule (supplier, carrier, markup, active) values (#{supplier}, #{carrier}, #{markup}, #{active})")
-        @Options(useGeneratedKeys = true, keyProperty = "id")
-        int insert(Rule rule);
-    }
+    @Insert(
+        "insert into markup_rule (supplier, carrier, markup, active) values (#{supplier},"
+            + " #{carrier}, #{markup}, #{active})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Rule rule);
+  }
 
-    @MapperScan(basePackageClasses = {MybatisApp.class, MybatisProbes.class})
-    public static class Column { }
+  @MapperScan(basePackageClasses = {MybatisApp.class, MybatisProbes.class})
+  public static class Column {}
 }

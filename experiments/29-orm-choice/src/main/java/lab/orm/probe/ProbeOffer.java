@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "quote_offer")
 public class ProbeOffer {
-    @Id
-    Long id;
-    BigDecimal price;
+  @Id Long id;
+  BigDecimal price;
 }

@@ -11,11 +11,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 class ReportStore implements Reports {
-    private final JdbcClient jdbc;
+  private final JdbcClient jdbc;
 
-    @Override
-    public List<RouteRank> topCarriers(LocalDate from, LocalDate to) {
-        return jdbc.sql("""
+  @Override
+  public List<RouteRank> topCarriers(LocalDate from, LocalDate to) {
+    return jdbc.sql(
+            """
             select origin, destination, carrier, offers, lowest, average, place from (
               select q.origin, q.destination, o.carrier, count(*) offers, min(o.price) lowest, round(avg(o.price), 2) average,
                      rank() over (partition by q.origin, q.destination order by min(o.price), o.carrier) place
@@ -24,6 +25,10 @@ class ReportStore implements Reports {
               group by q.origin, q.destination, o.carrier) ranked
             where place <= 3
             order by origin, destination, place
-            """).param("from", from).param("to", to).query(RouteRank.class).list();
-    }
+            """)
+        .param("from", from)
+        .param("to", to)
+        .query(RouteRank.class)
+        .list();
+  }
 }

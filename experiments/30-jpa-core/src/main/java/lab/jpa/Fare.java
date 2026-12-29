@@ -16,12 +16,14 @@ import lombok.Setter;
 @Getter
 @Setter
 class Fare {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String route;
-    private BigDecimal price;
-    private String note;
-    @OneToMany(mappedBy = "fare")
-    private List<Offer> offers = new ArrayList<>();
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String route;
+  private BigDecimal price;
+  private String note;
+
+  @OneToMany(mappedBy = "fare")
+  private List<Offer> offers = new ArrayList<>();
 }

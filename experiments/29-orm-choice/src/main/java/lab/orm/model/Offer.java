@@ -7,6 +7,10 @@ import org.springframework.data.relational.core.mapping.Table;
 
 @Table("quote_offer")
 public record Offer(
-        @Id
-        Long id, String supplier, String flightNo, String carrier, String cabin, BigDecimal price, LocalDateTime departAt) {
-}
+    @Id Long id,
+    String supplier,
+    String flightNo,
+    String carrier,
+    String cabin,
+    BigDecimal price,
+    LocalDateTime departAt) {}

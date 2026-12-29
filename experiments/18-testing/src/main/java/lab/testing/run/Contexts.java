@@ -8,12 +8,12 @@ import org.springframework.context.ApplicationListener;
 
 /** Counts the application contexts that were started, registered in META-INF/spring.factories. */
 public class Contexts implements ApplicationListener<ApplicationReadyEvent> {
-    static final List<Long> startMs = Collections.synchronizedList(new ArrayList<>());
-    static volatile int beans;
+  static final List<Long> startMs = Collections.synchronizedList(new ArrayList<>());
+  static volatile int beans;
 
-    @Override
-    public void onApplicationEvent(ApplicationReadyEvent e) {
-        startMs.add(e.getTimeTaken().toMillis());
-        beans = e.getApplicationContext().getBeanDefinitionCount();
-    }
+  @Override
+  public void onApplicationEvent(ApplicationReadyEvent e) {
+    startMs.add(e.getTimeTaken().toMillis());
+    beans = e.getApplicationContext().getBeanDefinitionCount();
+  }
 }

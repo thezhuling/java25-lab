@@ -6,11 +6,11 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 interface RuleMapper {
-    void insert(Rule rule, Key key);
+  void insert(Rule rule, Key key);
 
-    Rule find(long id);
+  Rule find(long id);
 
-    void updateMarkup(long id, BigDecimal markup);
+  void updateMarkup(long id, BigDecimal markup);
 
-    void delete(long id);
+  void delete(long id);
 }

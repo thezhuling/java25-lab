@@ -5,7 +5,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface Search {
-    /** The 20 cheapest. */
-    @Transactional(propagation = Propagation.SUPPORTS)
-    List<Hit> find(Filter filter);
+  /** The 20 cheapest. */
+  @Transactional(propagation = Propagation.SUPPORTS)
+  List<Hit> find(Filter filter);
 }

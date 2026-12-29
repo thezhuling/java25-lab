@@ -12,10 +12,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Fare {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String code;
-    private String carrier;
-    private BigDecimal price;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String code;
+  private String carrier;
+  private BigDecimal price;
 }

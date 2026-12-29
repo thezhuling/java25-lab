@@ -11,13 +11,18 @@ import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 public class ModernApp {
-    public static void main(String[] args) {
-        SpringApplication.run(ModernApp.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(ModernApp.class, args);
+  }
 
-    @Bean(destroyMethod = "shutdown")
-    ExecutorService supplierPool(@Value("${supplier.threads}") int threads) {
-        return new ThreadPoolExecutor(threads, threads, 60, TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(10_000), new ThreadPoolExecutor.CallerRunsPolicy());
-    }
+  @Bean(destroyMethod = "shutdown")
+  ExecutorService supplierPool(@Value("${supplier.threads}") int threads) {
+    return new ThreadPoolExecutor(
+        threads,
+        threads,
+        60,
+        TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(10_000),
+        new ThreadPoolExecutor.CallerRunsPolicy());
+  }
 }

@@ -9,17 +9,19 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Tag {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Quote quote;
-    private String name;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    protected Tag() { }
+  @ManyToOne(fetch = FetchType.LAZY)
+  private Quote quote;
 
-    Tag(Quote quote, String name) {
-        this.quote = quote;
-        this.name = name;
-    }
+  private String name;
+
+  protected Tag() {}
+
+  Tag(Quote quote, String name) {
+    this.quote = quote;
+    this.name = name;
+  }
 }

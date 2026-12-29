@@ -14,47 +14,58 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** The application under test: one endpoint, one service, one table. */
 @SpringBootApplication
-public class App {
-}
+public class App {}
 
 @Entity
 class Quote {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
-    String origin;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  Long id;
 
-    Quote() { }
+  String origin;
 
-    Quote(String origin) { this.origin = origin; }
+  Quote() {}
+
+  Quote(String origin) {
+    this.origin = origin;
+  }
 }
 
-interface Quotes extends JpaRepository<Quote, Long> {
-}
+interface Quotes extends JpaRepository<Quote, Long> {}
 
 @Service
 class QuoteService {
-    private final Quotes quotes;
+  private final Quotes quotes;
 
-    QuoteService(Quotes quotes) { this.quotes = quotes; }
+  QuoteService(Quotes quotes) {
+    this.quotes = quotes;
+  }
 
-    String origin(long id) { return quotes.findById(id).map(q -> q.origin).orElse(null); }
+  String origin(long id) {
+    return quotes.findById(id).map(q -> q.origin).orElse(null);
+  }
 }
 
 @RestController
 class QuoteApi {
-    record Answer(long id, String origin) { }
+  record Answer(long id, String origin) {}
 
-    private final QuoteService service;
+  private final QuoteService service;
 
-    QuoteApi(QuoteService service) { this.service = service; }
+  QuoteApi(QuoteService service) {
+    this.service = service;
+  }
 
-    @GetMapping("/quotes/{id}")
-    ResponseEntity<Answer> find(@PathVariable long id) {
-        var origin = service.origin(id);
-        return origin == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(new Answer(id, origin));
-    }
+  @GetMapping("/quotes/{id}")
+  ResponseEntity<Answer> find(@PathVariable long id) {
+    var origin = service.origin(id);
+    return origin == null
+        ? ResponseEntity.notFound().build()
+        : ResponseEntity.ok(new Answer(id, origin));
+  }
 
-    @GetMapping("/boom")
-    String boom() { throw new IllegalStateException("nobody handles this"); }
+  @GetMapping("/boom")
+  String boom() {
+    throw new IllegalStateException("nobody handles this");
+  }
 }

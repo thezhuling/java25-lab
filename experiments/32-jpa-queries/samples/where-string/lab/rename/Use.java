@@ -8,15 +8,16 @@ import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-interface Fares extends JpaRepository<Fare, Long>, JpaSpecificationExecutor<Fare> {
-}
+interface Fares extends JpaRepository<Fare, Long>, JpaSpecificationExecutor<Fare> {}
 
 public class Use implements Function<ApplicationContext, List<Fare>> {
-    @Override
-    public List<Fare> apply(ApplicationContext context) {
-        var fares = context.getBean(Fares.class);
-        fares.saveAll(List.of(new Fare(1, "CX", new BigDecimal(900)), new Fare(2, "SQ", new BigDecimal(700))));
-        PredicateSpecification<Fare> cheap = (from, cb) -> cb.lessThan(from.get("price"), new BigDecimal(800));
-        return fares.findAll(cheap);
-    }
+  @Override
+  public List<Fare> apply(ApplicationContext context) {
+    var fares = context.getBean(Fares.class);
+    fares.saveAll(
+        List.of(new Fare(1, "CX", new BigDecimal(900)), new Fare(2, "SQ", new BigDecimal(700))));
+    PredicateSpecification<Fare> cheap =
+        (from, cb) -> cb.lessThan(from.get("price"), new BigDecimal(800));
+    return fares.findAll(cheap);
+  }
 }

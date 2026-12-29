@@ -17,35 +17,49 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.Repository;
 
 public class JpaProbes {
-    public interface JpqlRepository extends Repository<ProbeOffer, Long> {
-        @Query("select o.fare from ProbeOffer o") List<BigDecimal> fares();
-    }
-    public interface NameRepository extends Repository<ProbeOffer, Long> {
-        List<ProbeOffer> findByFare(BigDecimal fare);
-    }
-    public interface NativeRepository extends Repository<ProbeOffer, Long> {
-        @NativeQuery("select fare from quote_offer") List<BigDecimal> fares();
-    }
-    public interface PlainRepository extends CrudRepository<ProbeOffer, Long> { }
+  public interface JpqlRepository extends Repository<ProbeOffer, Long> {
+    @Query("select o.fare from ProbeOffer o")
+    List<BigDecimal> fares();
+  }
 
-    @Configuration(proxyBeanMethods = false)
-    @EnableAutoConfiguration(exclude = {DataJdbcRepositoriesAutoConfiguration.class, MybatisAutoConfiguration.class})
-    @EntityScan(basePackageClasses = ProbeOffer.class)
-    static class Base { }
+  public interface NameRepository extends Repository<ProbeOffer, Long> {
+    List<ProbeOffer> findByFare(BigDecimal fare);
+  }
 
-    @Import(Base.class)
-    @EnableJpaRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JpqlRepository.class))
-    public static class Jpql { }
+  public interface NativeRepository extends Repository<ProbeOffer, Long> {
+    @NativeQuery("select fare from quote_offer")
+    List<BigDecimal> fares();
+  }
 
-    @Import(Base.class)
-    @EnableJpaRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NameRepository.class))
-    public static class Name { }
+  public interface PlainRepository extends CrudRepository<ProbeOffer, Long> {}
 
-    @Import(Base.class)
-    @EnableJpaRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NativeRepository.class))
-    public static class Native { }
+  @Configuration(proxyBeanMethods = false)
+  @EnableAutoConfiguration(
+      exclude = {DataJdbcRepositoriesAutoConfiguration.class, MybatisAutoConfiguration.class})
+  @EntityScan(basePackageClasses = ProbeOffer.class)
+  static class Base {}
 
-    @Import(Base.class)
-    @EnableJpaRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = PlainRepository.class))
-    public static class Plain { }
+  @Import(Base.class)
+  @EnableJpaRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JpqlRepository.class))
+  public static class Jpql {}
+
+  @Import(Base.class)
+  @EnableJpaRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NameRepository.class))
+  public static class Name {}
+
+  @Import(Base.class)
+  @EnableJpaRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NativeRepository.class))
+  public static class Native {}
+
+  @Import(Base.class)
+  @EnableJpaRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = PlainRepository.class))
+  public static class Plain {}
 }

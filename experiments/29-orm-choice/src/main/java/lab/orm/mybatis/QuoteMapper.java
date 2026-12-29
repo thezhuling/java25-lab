@@ -8,11 +8,11 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 interface QuoteMapper {
-    void insert(Quote quote, Key key);
+  void insert(Quote quote, Key key);
 
-    void insertOffers(long quoteId, Collection<Offer> offers);
+  void insertOffers(long quoteId, Collection<Offer> offers);
 
-    Quote find(long id);
+  Quote find(long id);
 
-    void updatePrice(long quoteId, long offerId, BigDecimal price);
+  void updatePrice(long quoteId, long offerId, BigDecimal price);
 }

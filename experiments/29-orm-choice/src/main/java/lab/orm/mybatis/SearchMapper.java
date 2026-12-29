@@ -7,5 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 interface SearchMapper {
-    List<Hit> find(Filter filter);
+  List<Hit> find(Filter filter);
 }

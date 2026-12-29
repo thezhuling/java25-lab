@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 class SearchStore implements Search {
-    private final SearchMapper offers;
+  private final SearchMapper offers;
 
-    @Override
-    public List<Hit> find(Filter filter) {
-        return offers.find(filter);
-    }
+  @Override
+  public List<Hit> find(Filter filter) {
+    return offers.find(filter);
+  }
 }

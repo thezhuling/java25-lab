@@ -12,24 +12,37 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "quote_offer")
 public class Offer {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Quote quote;
-    private String flightNo;
-    private BigDecimal price;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    protected Offer() { }
+  @ManyToOne(fetch = FetchType.LAZY)
+  private Quote quote;
 
-    Offer(Quote quote, String flightNo, BigDecimal price) {
-        this.quote = quote;
-        this.flightNo = flightNo;
-        this.price = price;
-    }
+  private String flightNo;
+  private BigDecimal price;
 
-    public Long getId() { return id; }
-    public Quote getQuote() { return quote; }
-    public String getFlightNo() { return flightNo; }
-    public BigDecimal getPrice() { return price; }
+  protected Offer() {}
+
+  Offer(Quote quote, String flightNo, BigDecimal price) {
+    this.quote = quote;
+    this.flightNo = flightNo;
+    this.price = price;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public Quote getQuote() {
+    return quote;
+  }
+
+  public String getFlightNo() {
+    return flightNo;
+  }
+
+  public BigDecimal getPrice() {
+    return price;
+  }
 }

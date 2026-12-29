@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 class ReportStore implements Reports {
-    private final ReportMapper reports;
+  private final ReportMapper reports;
 
-    @Override
-    public List<RouteRank> topCarriers(LocalDate from, LocalDate to) {
-        return reports.topCarriers(from, to);
-    }
+  @Override
+  public List<RouteRank> topCarriers(LocalDate from, LocalDate to) {
+    return reports.topCarriers(from, to);
+  }
 }

@@ -12,12 +12,14 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "quote_offer")
 public class EagerOffer {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne
-    private Quote quote;
-    private BigDecimal price;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    public BigDecimal getPrice() { return price; }
+  @ManyToOne private Quote quote;
+  private BigDecimal price;
+
+  public BigDecimal getPrice() {
+    return price;
+  }
 }

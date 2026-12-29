@@ -9,17 +9,19 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Remark {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Quote quote;
-    private String text;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    protected Remark() { }
+  @ManyToOne(fetch = FetchType.LAZY)
+  private Quote quote;
 
-    Remark(Quote quote, String text) {
-        this.quote = quote;
-        this.text = text;
-    }
+  private String text;
+
+  protected Remark() {}
+
+  Remark(Quote quote, String text) {
+    this.quote = quote;
+    this.text = text;
+  }
 }

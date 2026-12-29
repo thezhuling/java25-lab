@@ -15,33 +15,41 @@ import org.springframework.context.annotation.PropertySource;
 @PropertySource(value = "classpath:source.properties", ignoreResourceNotFound = true)
 @EnableConfigurationProperties(PropertiesApp.Demo.class)
 class PropertiesApp {
-    @ConfigurationProperties("demo")
-    record Demo(List<String> tags, Map<String, Integer> limits, String maxIdleTime) {}
+  @ConfigurationProperties("demo")
+  record Demo(List<String> tags, Map<String, Integer> limits, String maxIdleTime) {}
 
-    @Value("${demo.max-idle-time:-}") String kebab;
-    @Value("${demo.maxIdleTime:-}") String camel;
+  @Value("${demo.max-idle-time:-}")
+  String kebab;
 
-    static void run(String... args) {
-        var app = application(PropertiesApp.class);
-        var defaults = System.getProperty("lab.defaults");
-        if (defaults != null) app.setDefaultProperties(Map.of("demo.value", defaults));
-        try (var context = app.run(args)) {
-            var environment = context.getEnvironment();
-            System.out.println("R " + environment.getProperty("demo.value"));
-            for (var source : environment.getPropertySources()) {
-                // the first source is Boot's view of all the others
-                if (source.getName().equals("configurationProperties") || source.getProperty("demo.value") == null) continue;
-                var origin = OriginLookup.getOrigin(source, "demo.value");
-                System.out.printf("R source %-42s [%s] origin %s%n", source.getProperty("demo.value"), source.getName(), origin);
-            }
-            var bean = context.getBean(PropertiesApp.class);
-            System.out.printf("R %s  @Value max-idle-time %s, maxIdleTime %s%n", context.getBean(Demo.class), bean.kebab, bean.camel);
-        }
+  @Value("${demo.maxIdleTime:-}")
+  String camel;
+
+  static void run(String... args) {
+    var app = application(PropertiesApp.class);
+    var defaults = System.getProperty("lab.defaults");
+    if (defaults != null) app.setDefaultProperties(Map.of("demo.value", defaults));
+    try (var context = app.run(args)) {
+      var environment = context.getEnvironment();
+      System.out.println("R " + environment.getProperty("demo.value"));
+      for (var source : environment.getPropertySources()) {
+        // the first source is Boot's view of all the others
+        if (source.getName().equals("configurationProperties")
+            || source.getProperty("demo.value") == null) continue;
+        var origin = OriginLookup.getOrigin(source, "demo.value");
+        System.out.printf(
+            "R source %-42s [%s] origin %s%n",
+            source.getProperty("demo.value"), source.getName(), origin);
+      }
+      var bean = context.getBean(PropertiesApp.class);
+      System.out.printf(
+          "R %s  @Value max-idle-time %s, maxIdleTime %s%n",
+          context.getBean(Demo.class), bean.kebab, bean.camel);
     }
+  }
 
-    static SpringApplication application(Class<?> config) {
-        var app = new SpringApplication(config);
-        app.setWebApplicationType(WebApplicationType.NONE);
-        return app;
-    }
+  static SpringApplication application(Class<?> config) {
+    var app = new SpringApplication(config);
+    app.setWebApplicationType(WebApplicationType.NONE);
+    return app;
+  }
 }

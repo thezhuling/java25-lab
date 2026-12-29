@@ -11,25 +11,39 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 class QuoteStore implements Quotes {
-    private final QuoteRepository quotes;
+  private final QuoteRepository quotes;
 
-    @Override
-    public long save(Quote quote) {
-        return quotes.save(quote).id();
-    }
+  @Override
+  public long save(Quote quote) {
+    return quotes.save(quote).id();
+  }
 
-    @Override
-    public Quote get(long id) {
-        return quotes.findById(id).orElse(null);
-    }
+  @Override
+  public Quote get(long id) {
+    return quotes.findById(id).orElse(null);
+  }
 
-    @Override
-    public void changePrice(long quoteId, long offerId, BigDecimal price) {
-        quotes.findById(quoteId).ifPresent(q -> {
-            var offers = q.offers().stream()
-                    .map(o -> o.id() != offerId ? o : new Offer(o.id(), o.supplier(), o.flightNo(), o.carrier(), o.cabin(), price, o.departAt()))
-                    .collect(Collectors.toSet());
-            quotes.save(new Quote(q.id(), q.origin(), q.destination(), q.departDate(), q.adults(), offers));
+  @Override
+  public void changePrice(long quoteId, long offerId, BigDecimal price) {
+    quotes
+        .findById(quoteId)
+        .ifPresent(q -> {
+          var offers =
+              q.offers().stream()
+                  .map(o ->
+                      o.id() != offerId
+                          ? o
+                          : new Offer(
+                              o.id(),
+                              o.supplier(),
+                              o.flightNo(),
+                              o.carrier(),
+                              o.cabin(),
+                              price,
+                              o.departAt()))
+                  .collect(Collectors.toSet());
+          quotes.save(
+              new Quote(q.id(), q.origin(), q.destination(), q.departDate(), q.adults(), offers));
         });
-    }
+  }
 }

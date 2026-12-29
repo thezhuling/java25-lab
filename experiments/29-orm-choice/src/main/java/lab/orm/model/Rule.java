@@ -6,6 +6,4 @@ import org.springframework.data.relational.core.mapping.Table;
 
 @Table("markup_rule")
 public record Rule(
-        @Id
-        Long id, String supplier, String carrier, BigDecimal markup, boolean active) {
-}
+    @Id Long id, String supplier, String carrier, BigDecimal markup, boolean active) {}

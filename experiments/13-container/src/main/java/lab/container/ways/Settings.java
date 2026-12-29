@@ -9,7 +9,10 @@ import org.springframework.core.env.Environment;
 
 /** One entry below suppliers.<name>. Shared by the three ways that loop. */
 public record Settings(String url, Duration timeout) {
-    public static Map<String, Settings> all(Environment env) {
-        return new TreeMap<>(Binder.get(env).bind("suppliers", Bindable.mapOf(String.class, Settings.class)).orElse(Map.of()));
-    }
+  public static Map<String, Settings> all(Environment env) {
+    return new TreeMap<>(
+        Binder.get(env)
+            .bind("suppliers", Bindable.mapOf(String.class, Settings.class))
+            .orElse(Map.of()));
+  }
 }

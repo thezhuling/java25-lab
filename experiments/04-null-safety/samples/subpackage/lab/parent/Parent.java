@@ -1,7 +1,7 @@
 package lab.parent;
 
 class Parent {
-    static String name() {
-        return null;
-    }
+  static String name() {
+    return null;
+  }
 }

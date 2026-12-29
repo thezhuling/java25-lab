@@ -13,10 +13,12 @@ import lombok.Setter;
 @Getter
 @Setter
 class Offer {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String supplier;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Fare fare;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String supplier;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  private Fare fare;
 }

@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 interface RuleRepository extends CrudRepository<Rule, Long> {
-    @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
-    Optional<Rule> findById(Long id);
+  @Override
+  @Transactional(propagation = Propagation.SUPPORTS)
+  Optional<Rule> findById(Long id);
 }

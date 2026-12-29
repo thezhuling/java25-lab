@@ -20,27 +20,35 @@ import lombok.Setter;
 @Getter
 @Setter
 class QuoteEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String origin;
-    private String destination;
-    private LocalDate departDate;
-    private int adults;
-    @OneToMany(mappedBy = "quote", cascade = CascadeType.PERSIST)
-    private List<QuoteOfferEntity> offers = new ArrayList<>();
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    static QuoteEntity of(Quote quote) {
-        var e = new QuoteEntity();
-        e.origin = quote.origin();
-        e.destination = quote.destination();
-        e.departDate = quote.departDate();
-        e.adults = quote.adults();
-        quote.offers().forEach(offer -> e.offers.add(QuoteOfferEntity.of(offer, e)));
-        return e;
-    }
+  private String origin;
+  private String destination;
+  private LocalDate departDate;
+  private int adults;
 
-    Quote toQuote() {
-        return new Quote(id, origin, destination, departDate, adults, offers.stream().map(QuoteOfferEntity::toOffer).collect(Collectors.toSet()));
-    }
+  @OneToMany(mappedBy = "quote", cascade = CascadeType.PERSIST)
+  private List<QuoteOfferEntity> offers = new ArrayList<>();
+
+  static QuoteEntity of(Quote quote) {
+    var e = new QuoteEntity();
+    e.origin = quote.origin();
+    e.destination = quote.destination();
+    e.departDate = quote.departDate();
+    e.adults = quote.adults();
+    quote.offers().forEach(offer -> e.offers.add(QuoteOfferEntity.of(offer, e)));
+    return e;
+  }
+
+  Quote toQuote() {
+    return new Quote(
+        id,
+        origin,
+        destination,
+        departDate,
+        adults,
+        offers.stream().map(QuoteOfferEntity::toOffer).collect(Collectors.toSet()));
+  }
 }

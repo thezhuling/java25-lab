@@ -16,12 +16,12 @@ import lombok.Setter;
 @Getter
 @Setter
 class VersionedFare {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String route;
-    private BigDecimal price;
-    private String note;
-    @Version
-    private Integer version;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String route;
+  private BigDecimal price;
+  private String note;
+  @Version private Integer version;
 }

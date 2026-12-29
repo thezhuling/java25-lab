@@ -14,15 +14,15 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 class SearchStore implements Search {
-    private final JdbcAggregateTemplate template;
+  private final JdbcAggregateTemplate template;
 
-    @Override
-    public List<Hit> find(Filter f) {
-        var where = Criteria.empty();
-        if (f.carrier() != null) where = where.and("carrier").is(f.carrier());
-        if (f.cabin() != null) where = where.and("cabin").is(f.cabin());
-        if (f.maxPrice() != null) where = where.and("price").lessThanOrEquals(f.maxPrice());
-        if (!f.suppliers().isEmpty()) where = where.and("supplier").in(f.suppliers());
-        return template.findAll(Query.query(where).sort(Sort.by("price", "id")).limit(20), Hit.class);
-    }
+  @Override
+  public List<Hit> find(Filter f) {
+    var where = Criteria.empty();
+    if (f.carrier() != null) where = where.and("carrier").is(f.carrier());
+    if (f.cabin() != null) where = where.and("cabin").is(f.cabin());
+    if (f.maxPrice() != null) where = where.and("price").lessThanOrEquals(f.maxPrice());
+    if (!f.suppliers().isEmpty()) where = where.and("supplier").in(f.suppliers());
+    return template.findAll(Query.query(where).sort(Sort.by("price", "id")).limit(20), Hit.class);
+  }
 }

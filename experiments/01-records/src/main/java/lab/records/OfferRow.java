@@ -14,15 +14,15 @@ import lombok.Setter;
 @Getter
 @Setter
 public class OfferRow {
-    @Embeddable
-    public record Route(String origin, String destination) {}
+  @Embeddable
+  public record Route(String origin, String destination) {}
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String supplier;
-    private String flightNo;
-    private BigDecimal price;
-    @Embedded
-    private Route route;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String supplier;
+  private String flightNo;
+  private BigDecimal price;
+  @Embedded private Route route;
 }

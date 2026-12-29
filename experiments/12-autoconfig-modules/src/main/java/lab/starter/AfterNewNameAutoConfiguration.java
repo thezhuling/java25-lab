@@ -5,11 +5,12 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
 
-@AutoConfiguration(afterName = "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
+@AutoConfiguration(
+    afterName = "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
 @ConditionalOnBean(DataSource.class)
 public class AfterNewNameAutoConfiguration {
-    @Bean
-    Object afterNewName() {
-        return new Object();
-    }
+  @Bean
+  Object afterNewName() {
+    return new Object();
+  }
 }

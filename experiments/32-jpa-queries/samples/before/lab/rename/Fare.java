@@ -7,23 +7,29 @@ import java.math.BigDecimal;
 
 @Entity
 public class Fare {
-    @Id
-    private Long id;
-    private String carrier;
-    @Column(name = "price")
-    private BigDecimal price;
+  @Id private Long id;
+  private String carrier;
 
-    protected Fare() { }
+  @Column(name = "price")
+  private BigDecimal price;
 
-    public Fare(long id, String carrier, BigDecimal price) {
-        this.id = id;
-        this.carrier = carrier;
-        this.price = price;
-    }
+  protected Fare() {}
 
-    public Long getId() { return id; }
+  public Fare(long id, String carrier, BigDecimal price) {
+    this.id = id;
+    this.carrier = carrier;
+    this.price = price;
+  }
 
-    public String getCarrier() { return carrier; }
+  public Long getId() {
+    return id;
+  }
 
-    public BigDecimal getPrice() { return price; }
+  public String getCarrier() {
+    return carrier;
+  }
+
+  public BigDecimal getPrice() {
+    return price;
+  }
 }

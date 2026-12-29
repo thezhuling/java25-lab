@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 interface RuleRepository extends JpaRepository<RuleEntity, Long> {
-    @Override
-    @Transactional(propagation = Propagation.SUPPORTS)
-    Optional<RuleEntity> findById(Long id);
+  @Override
+  @Transactional(propagation = Propagation.SUPPORTS)
+  Optional<RuleEntity> findById(Long id);
 }

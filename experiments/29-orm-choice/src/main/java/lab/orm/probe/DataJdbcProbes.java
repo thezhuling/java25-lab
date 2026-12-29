@@ -18,27 +18,41 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.Repository;
 
 public class DataJdbcProbes {
-    public interface SqlRepository extends Repository<Hit, Long> {
-        @Query("select fare from quote_offer") List<BigDecimal> fares();
-    }
-    public interface NameRepository extends Repository<Hit, Long> {
-        List<Hit> findByFare(BigDecimal fare);
-    }
-    public interface PlainRepository extends CrudRepository<Rule, Long> { }
+  public interface SqlRepository extends Repository<Hit, Long> {
+    @Query("select fare from quote_offer")
+    List<BigDecimal> fares();
+  }
 
-    @Configuration(proxyBeanMethods = false)
-    @EnableAutoConfiguration(exclude = {HibernateJpaAutoConfiguration.class, DataJpaRepositoriesAutoConfiguration.class, MybatisAutoConfiguration.class})
-    static class Base { }
+  public interface NameRepository extends Repository<Hit, Long> {
+    List<Hit> findByFare(BigDecimal fare);
+  }
 
-    @Import(Base.class)
-    @EnableJdbcRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = SqlRepository.class))
-    public static class Sql { }
+  public interface PlainRepository extends CrudRepository<Rule, Long> {}
 
-    @Import(Base.class)
-    @EnableJdbcRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NameRepository.class))
-    public static class Name { }
+  @Configuration(proxyBeanMethods = false)
+  @EnableAutoConfiguration(
+      exclude = {
+        HibernateJpaAutoConfiguration.class,
+        DataJpaRepositoriesAutoConfiguration.class,
+        MybatisAutoConfiguration.class
+      })
+  static class Base {}
 
-    @Import(Base.class)
-    @EnableJdbcRepositories(considerNestedRepositories = true, includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = PlainRepository.class))
-    public static class Plain { }
+  @Import(Base.class)
+  @EnableJdbcRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = SqlRepository.class))
+  public static class Sql {}
+
+  @Import(Base.class)
+  @EnableJdbcRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = NameRepository.class))
+  public static class Name {}
+
+  @Import(Base.class)
+  @EnableJdbcRepositories(
+      considerNestedRepositories = true,
+      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = PlainRepository.class))
+  public static class Plain {}
 }

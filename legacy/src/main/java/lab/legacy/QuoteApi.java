@@ -22,25 +22,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/quotes")
 @RequiredArgsConstructor
 public class QuoteApi {
-    private final QuoteAggregator aggregator;
-    private final QuoteStore store;
+  private final QuoteAggregator aggregator;
+  private final QuoteStore store;
 
-    @PostMapping
-    public Quote search(@RequestBody QuoteQuery query) {
-        return aggregator.search(query);
-    }
+  @PostMapping
+  public Quote search(@RequestBody QuoteQuery query) {
+    return aggregator.search(query);
+  }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Object> find(@PathVariable long id) {
-        Quote quote = store.find(id);
-        return quote == null
-                ? ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap("error", "NOT_FOUND"))
-                : ResponseEntity.ok(quote);
-    }
+  @GetMapping("/{id}")
+  public ResponseEntity<Object> find(@PathVariable long id) {
+    Quote quote = store.find(id);
+    return quote == null
+        ? ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(Collections.singletonMap("error", "NOT_FOUND"))
+        : ResponseEntity.ok(quote);
+  }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> unreadable() {
-        return Collections.singletonMap("error", "BAD_REQUEST");
-    }
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public Map<String, String> unreadable() {
+    return Collections.singletonMap("error", "BAD_REQUEST");
+  }
 }
