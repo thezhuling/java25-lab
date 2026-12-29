@@ -1,0 +1,11 @@
+spring:
+  main.banner-mode: "off"
+  datasource:
+    username: root
+    password: lab
+    hikari.maximum-pool-size: 3
+  jpa:
+    open-in-view: false
+    properties.hibernate.session_factory.statement_inspector: lab.mix.data.Trace
+mybatis.configuration.map-underscore-to-camel-case: true
+logging.level.root: "off"
