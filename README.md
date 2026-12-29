@@ -48,14 +48,19 @@ Load generator, database, suppliers and service share one machine, so read the n
 
 ## What already differs
 
-Same requests, both services straight after the port (`samples/known-differences.json`):
+Same requests to both services (`samples/known-differences.json`):
 
 | Difference | Legacy | Modern | Cause |
 |---|---|---|---|
 | `java.util.Date` in UTC | `...00.000+00:00` | `...00.000Z` | Jackson 3 |
-| `"adults": null` for an `int` | 200, stored as 0 | 400 | Jackson 3 refuses null for primitives |
 | `GET /quotes/1/` | 200 | 404 | Spring 6 dropped trailing-slash matching |
-| property order | declaration order | alphabetical, for classes without a constructor that takes arguments; records keep declaration order | Jackson 3; not a difference once parsed |
+
+Two more showed up straight after the port and went away when lesson 01 turned the data classes of `modern` into records:
+
+- `"adults": null` for an `int` was a 400, because Jackson 3 refuses null for primitives. The record takes an `Integer` and
+  falls back to 1, so it is a 200 again.
+- Properties came out in alphabetical order, the Jackson 3 default for classes without a constructor that takes arguments.
+  Records keep declaration order, like `legacy`.
 
 The legacy SOAP code relies on `-Dfile.encoding=GB18030`. Start it with UTF-8, the default since JDK 18, and that supplier
 fails without a word in the log.
