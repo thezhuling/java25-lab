@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.0.11</version>
+    <relativePath/>
+  </parent>
+  <groupId>lab</groupId>
+  <artifactId>boot-4.0</artifactId>
+  <version>1</version>
+  <properties>
+    <java.version>25</java.version>
+  </properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>
+  </dependencies>
+  <build>
+    <directory>${project.basedir}/../../target/boot-4.0</directory>
+    <!-- the same sources as the main program, but only the part about pagination -->
+    <sourceDirectory>${project.basedir}/../../src/main/java</sourceDirectory>
+    <resources><resource><directory>${project.basedir}/../../src/main/resources</directory></resource></resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration><includes><include>lab/queries/data/*.java</include></includes></configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution><phase>process-classes</phase><goals><goal>copy-dependencies</goal></goals>
+            <configuration><includeScope>runtime</includeScope></configuration></execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
