@@ -1,13 +1,9 @@
 package lab.modern.model;
 
 import java.time.LocalDate;
-import lombok.Data;
 
-@Data
-public class QuoteQuery {
-    private String from;
-    private String to;
-    private LocalDate departDate;
-    /** 0 means "not given" and is treated as 1. */
-    private int adults;
+public record QuoteQuery(String from, String to, LocalDate departDate, Integer adults) {
+  public QuoteQuery {
+    adults = adults == null || adults < 1 ? 1 : adults;
+  }
 }

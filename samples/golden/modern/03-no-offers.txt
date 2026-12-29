@@ -1,2 +1,2 @@
 200
-{"adults":1,"cheapest":null,"departDate":"2027-03-01","from":"NIL","id":2,"offers":[],"suppliers":[{"name":"alpha","status":"NO_OFFERS"},{"name":"beta","status":"NO_OFFERS"},{"name":"gamma","status":"NO_OFFERS"}],"to":"TPE"}
+{"id":2,"from":"NIL","to":"TPE","departDate":"2027-03-01","adults":1,"cheapest":null,"offers":[],"suppliers":[{"name":"alpha","status":"NO_OFFERS"},{"name":"beta","status":"NO_OFFERS"},{"name":"gamma","status":"NO_OFFERS"}]}

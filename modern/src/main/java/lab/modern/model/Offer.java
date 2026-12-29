@@ -3,18 +3,19 @@ package lab.modern.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
-import lombok.Data;
 
-@Data
-public class Offer {
-    private String supplier;
-    private String flightNo;
-    private String carrier;
-    private String cabin;
-    private BigDecimal price;
-    private String currency;
-    private String baggage;
-    private LocalDateTime departAt;
-    /** java.util.Date on purpose: old code is full of it. */
-    private Date validUntil;
+public record Offer(
+    String supplier,
+    String flightNo,
+    String carrier,
+    String cabin,
+    BigDecimal price,
+    String currency,
+    String baggage,
+    LocalDateTime departAt,
+    Date validUntil) {
+  public Offer withSupplier(String supplier) {
+    return new Offer(
+        supplier, flightNo, carrier, cabin, price, currency, baggage, departAt, validUntil);
+  }
 }
