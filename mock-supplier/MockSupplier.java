@@ -9,18 +9,29 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.*;
 
-/**
- * Three simulated suppliers in one process, no dependencies: `java MockSupplier.java [port]`.
- *
- * <p>alpha GET /alpha/search JSON beta GET /beta/search JSON, other field names, price in cents
- * gamma POST /gamma/soap SOAP, bytes in GB18030 in both directions
- *
- * <p>Answers depend only on the query, never on the clock, so two services can be compared. Origin
- * codes that trigger one fixed fault: NIL nobody has offers | LIM alpha 429 | ERR beta 500 | SLO
- * beta answers after 3 s | CUT alpha drops the connection mid-body Runtime knobs for load tests,
- * until the next call or restart: POST
- * /admin/alpha?latencyMs=200&errorEvery=10&padBytes=100000&cut=true
- */
+/// Three simulated suppliers in one process, no dependencies: `java MockSupplier.java [port]`.
+///
+/// ```
+/// alpha  GET  /alpha/search   JSON
+/// beta   GET  /beta/search    JSON, other field names, price in cents
+/// gamma  POST /gamma/soap     SOAP, bytes in GB18030 in both directions
+/// ```
+///
+/// Answers depend only on the query, never on the clock, so two services can be compared.
+///
+/// Origin codes that trigger one fixed fault:
+///
+/// - `NIL`: nobody has offers
+/// - `LIM`: alpha 429
+/// - `ERR`: beta 500
+/// - `SLO`: beta answers after 3 s
+/// - `CUT`: alpha drops the connection mid-body
+///
+/// Runtime knobs for load tests, until the next call or restart:
+///
+/// ```
+/// POST /admin/alpha?latencyMs=200&errorEvery=10&padBytes=100000&cut=true
+/// ```
 public class MockSupplier {
   record Knobs(int latencyMs, int errorEvery, int padBytes, boolean cut) {}
 

@@ -4,10 +4,11 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
-/**
- * Closed-loop load on two targets, called by bin/bench: java Load.java baseA baseB path body
- * concurrency requestsPerRound warmupRequests rounds
- */
+/// Closed-loop load on two targets, called by bin/bench:
+///
+/// ```
+/// java Load.java baseA baseB path body concurrency requestsPerRound warmupRequests rounds
+/// ```
 public class Load {
   record Round(double rps, double p50, double p99, int failed) {}
 

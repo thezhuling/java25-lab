@@ -4,12 +4,17 @@ import java.util.stream.Gatherer;
 import java.util.stream.IntStream;
 import lab.modern.LimitPerKey;
 
-/**
- * Checks the exercise of lesson 03, after bin/build modern: java -cp modern/target/classes
- * experiments/03-gatherers/check/LimitPerKeyCheck.java Expects lab.modern.LimitPerKey, public,
- * with: public static <T, K> Gatherer<T, ?, T> limitPerKey(int n, Function<? super T, ? extends K>
- * key)
- */
+/// Checks the exercise of lesson 03, after bin/build modern:
+///
+/// ```
+/// java -cp modern/target/classes experiments/03-gatherers/check/LimitPerKeyCheck.java
+/// ```
+///
+/// Expects lab.modern.LimitPerKey, public, with:
+///
+/// ```
+/// public static <T, K> Gatherer<T, ?, T> limitPerKey(int n, Function<? super T, ? extends K> key)
+/// ```
 public class LimitPerKeyCheck {
   record Fare(String supplier, int price) {}
 
