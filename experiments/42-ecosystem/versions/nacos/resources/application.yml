@@ -1,0 +1,16 @@
+spring:
+  # the group "quotes" of HttpServices has no base-url, so its name is looked up in Nacos
+  application.name: ${LAB_NAME:quotes}
+  # Spring Cloud looks for the text "nacos:" before placeholders are resolved, so it stays literal
+  config.import: "${LAB_OPTIONAL:}nacos:lesson42.yaml${LAB_QUERY:}"
+  cloud.nacos:
+    server-addr: ${LAB_NACOS}
+    username: ${LAB_USER:}
+    password: ${LAB_PASSWORD:}
+    discovery:
+      ip: 127.0.0.1
+      # milliseconds; the default of 10000 matters in one place only and would cost minutes elsewhere
+      graceful-shutdown-wait-time: ${LAB_SHUTDOWN_WAIT:0}
+server.port: 0
+# what the service falls back to when Nacos gives nothing
+lab.limit: 1

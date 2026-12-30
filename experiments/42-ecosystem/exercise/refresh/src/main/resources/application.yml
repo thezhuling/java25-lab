@@ -1,0 +1,7 @@
+spring:
+  application.name: refresh
+  config.import: nacos:limits.yaml
+  cloud.nacos.server-addr: ${NACOS}
+limits:
+  max-offers: 1
+  version: 1

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>lab</groupId><artifactId>versions</artifactId><version>1</version></parent>
+  <artifactId>sentinel</artifactId>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <dependency><groupId>com.alibaba.csp</groupId><artifactId>sentinel-core</artifactId><version>${sentinel.version}</version></dependency>
+    <dependency><groupId>com.alibaba.csp</groupId><artifactId>sentinel-spring-webmvc-v6x-adapter</artifactId><version>${sentinel.version}</version></dependency>
+  </dependencies>
+</project>
