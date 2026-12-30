@@ -1,0 +1,3 @@
+server:
+  # The gateway in front of us sends X-Forwarded-Host, -Proto and -Prefix.
+  forward-headers-strategy: framework
