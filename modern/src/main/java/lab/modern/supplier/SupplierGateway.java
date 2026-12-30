@@ -72,11 +72,15 @@ public class SupplierGateway {
   private SupplierResult guard(String name, Callable<List<Offer>> call) {
     try {
       List<Offer> offers = call.call().stream().map(o -> o.withSupplier(name)).toList();
-      return SupplierResult.of(name, offers.isEmpty() ? "NO_OFFERS" : "OK", offers);
+      return offers.isEmpty()
+          ? new SupplierResult.NoOffers(name)
+          : new SupplierResult.Priced(name, offers);
+    } catch (HttpClientErrorException.TooManyRequests e) {
+      log.debug("{} rate limited", name, e);
+      return new SupplierResult.RateLimited(name);
     } catch (Exception e) {
       log.debug("{} failed", name, e);
-      boolean limited = e instanceof HttpClientErrorException.TooManyRequests;
-      return SupplierResult.of(name, limited ? "RATE_LIMITED" : "FAILED", List.of());
+      return new SupplierResult.Failed(name, e.toString());
     }
   }
 }

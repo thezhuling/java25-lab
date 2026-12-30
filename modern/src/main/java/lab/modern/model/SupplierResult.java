@@ -1,15 +1,19 @@
 package lab.modern.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 
-public record SupplierResult(String name, String status, @JsonIgnore List<Offer> offers) {
+public sealed interface SupplierResult {
+  String name();
 
-  public SupplierResult {
-    offers = List.copyOf(offers);
+  record Priced(String name, List<Offer> offers) implements SupplierResult {
+    public Priced {
+      offers = List.copyOf(offers);
+    }
   }
 
-  public static SupplierResult of(String name, String status, List<Offer> offers) {
-    return new SupplierResult(name, status, offers);
-  }
+  record NoOffers(String name) implements SupplierResult {}
+
+  record RateLimited(String name) implements SupplierResult {}
+
+  record Failed(String name, String reason) implements SupplierResult {}
 }
