@@ -1,6 +1,7 @@
 package lab.modern.supplier;
 
 import java.net.http.HttpClient;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -12,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -72,11 +74,25 @@ public class SupplierGateway {
   private SupplierResult guard(String name, Callable<List<Offer>> call) {
     try {
       List<Offer> offers = call.call().stream().map(o -> o.withSupplier(name)).toList();
-      return SupplierResult.of(name, offers.isEmpty() ? "NO_OFFERS" : "OK", offers);
+      return offers.isEmpty()
+          ? new SupplierResult.NoOffers(name)
+          : new SupplierResult.Priced(name, offers);
     } catch (Exception e) {
-      log.debug("{} failed", name, e);
-      boolean limited = e instanceof HttpClientErrorException.TooManyRequests;
-      return SupplierResult.of(name, limited ? "RATE_LIMITED" : "FAILED", List.of());
+      return switch (e) {
+        case HttpClientErrorException.TooManyRequests _ -> {
+          log.debug("{} rate limited", name, e);
+          yield new SupplierResult.RateLimited(name);
+        }
+
+        case ResourceAccessException r when r.getCause() instanceof HttpTimeoutException -> {
+          log.warn("{} timed out", name);
+          yield new SupplierResult.Timeout(name);
+        }
+        default -> {
+          log.debug("{} failed", name, e);
+          yield new SupplierResult.Failed(name, e.toString());
+        }
+      };
     }
   }
 }

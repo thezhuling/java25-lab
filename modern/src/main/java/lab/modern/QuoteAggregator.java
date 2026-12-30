@@ -10,6 +10,7 @@ import lab.modern.model.Offer;
 import lab.modern.model.Quote;
 import lab.modern.model.QuoteQuery;
 import lab.modern.model.SupplierResult;
+import lab.modern.model.SupplierStatus;
 import lab.modern.store.QuoteStore;
 import lab.modern.supplier.SupplierGateway;
 import lombok.RequiredArgsConstructor;
@@ -35,19 +36,32 @@ public class QuoteAggregator {
             CompletableFuture.supplyAsync(() -> gateway.beta(from, to, date), supplierPool),
             CompletableFuture.supplyAsync(() -> gateway.gamma(from, to, date), supplierPool));
 
-    List<SupplierResult> results =
-        calls.stream().map(CompletableFuture::join).collect(Collectors.toList());
+    List<SupplierResult> results = calls.stream().map(CompletableFuture::join).toList();
 
     List<Offer> offers =
         results.stream()
-            .flatMap(r -> r.offers().stream())
+            .flatMap(r -> offersOf(r).stream())
             .sorted(BEST_FIRST)
             .collect(Collectors.toList());
 
     Offer offer = offers.isEmpty() ? null : offers.getFirst();
 
+    List<SupplierStatus> suppliers = results.stream().map(SupplierStatus::from).toList();
+
     Quote quote =
-        new Quote(null, from, to, q.departDate(), Math.max(1, q.adults()), offer, offers, results);
+        new Quote(
+            null, from, to, q.departDate(), Math.max(1, q.adults()), offer, offers, suppliers);
     return store.save(quote);
+  }
+
+  private static List<Offer> offersOf(SupplierResult result) {
+    return switch (result) {
+      case SupplierResult.Priced(_, var offers) -> offers;
+      case SupplierResult.NoOffers _,
+          SupplierResult.RateLimited _,
+          SupplierResult.Failed _,
+          SupplierResult.Timeout _ ->
+          List.of();
+    };
   }
 }

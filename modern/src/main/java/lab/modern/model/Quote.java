@@ -11,7 +11,7 @@ public record Quote(
     int adults,
     Offer cheapest,
     List<Offer> offers,
-    List<SupplierResult> suppliers) {
+    List<SupplierStatus> suppliers) {
 
   public Quote {
     offers = List.copyOf(offers);
