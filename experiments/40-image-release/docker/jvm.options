@@ -1,0 +1,7 @@
+# The same file for training and for running, so the two cannot drift apart.
+# 256 MB of a container with 512 MB: the rest is for metaspace, compiled code, threads and buffers.
+-Xms256m
+-Xmx256m
+# Named, because without it a container with less than 1792 MB or a single CPU gets Serial.
+-XX:+UseG1GC
+-XX:-UseCompactObjectHeaders
