@@ -5,6 +5,8 @@ import java.util.List;
 public sealed interface SupplierResult {
   String name();
 
+  record Timeout(String name) implements SupplierResult {}
+
   record Priced(String name, List<Offer> offers) implements SupplierResult {
     public Priced {
       offers = List.copyOf(offers);

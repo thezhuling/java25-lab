@@ -57,7 +57,10 @@ public class QuoteAggregator {
   private static List<Offer> offersOf(SupplierResult result) {
     return switch (result) {
       case SupplierResult.Priced(_, var offers) -> offers;
-      case SupplierResult.NoOffers _, SupplierResult.RateLimited _, SupplierResult.Failed _ ->
+      case SupplierResult.NoOffers _,
+          SupplierResult.RateLimited _,
+          SupplierResult.Failed _,
+          SupplierResult.Timeout _ ->
           List.of();
     };
   }

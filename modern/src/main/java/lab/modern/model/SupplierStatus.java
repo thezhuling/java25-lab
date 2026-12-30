@@ -9,6 +9,7 @@ public record SupplierStatus(String name, String status) {
           case SupplierResult.NoOffers _ -> "NO_OFFERS";
           case SupplierResult.RateLimited _ -> "RATE_LIMITED";
           case SupplierResult.Failed _ -> "FAILED";
+          case SupplierResult.Timeout _ -> "FAILED";
         };
     return new SupplierStatus(result.name(), status);
   }
