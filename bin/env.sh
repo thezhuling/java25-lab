@@ -13,11 +13,23 @@ for v in 11 25; do
 done
 RUNS=$ROOT/runs; mkdir -p "$RUNS"
 
+# The JDK of a module: 11 for legacy, 25 for the rest. A module with a file named "jdk" holding a number, such as 27, needs
+# at least that version, taken from LAB_NEWER_JDK.
+jdk_for() { # module
+  [ "$1" != legacy ] || { echo "$JAVA11_HOME"; return; }
+  [ -f "$ROOT/$1/jdk" ] || { echo "$JAVA25_HOME"; return; }
+  local want have; want=$(tr -dc 0-9 <"$ROOT/$1/jdk")
+  have=$(sed -n 's/^JAVA_VERSION="\([0-9]*\).*/\1/p' "${LAB_NEWER_JDK:-}/release" 2>/dev/null || true)
+  [ "${have:-0}" -ge "$want" ] || { echo "$1 needs JDK $want or later: set LAB_NEWER_JDK to its home (now: ${LAB_NEWER_JDK:-not set}, version ${have:-unknown})" >&2; return 1; }
+  echo "$LAB_NEWER_JDK"
+}
+
+# MODERN_JAVA_HOME and MODERN_JVM_ARGS change the JVM of modern only, for bin/up and for both sides of bin/bench.
 # Both services get the same time zone. The legacy one also needs the charset its SOAP code silently relies on.
 jvm_for() {
   case $1 in
     legacy) echo "$JAVA11_HOME/bin/java -Duser.timezone=Asia/Shanghai -Dfile.encoding=GB18030 -Dsun.jnu.encoding=UTF-8" ;;
-    modern) echo "$JAVA25_HOME/bin/java -Duser.timezone=Asia/Shanghai" ;;
+    modern) echo "${MODERN_JAVA_HOME:-$JAVA25_HOME}/bin/java -Duser.timezone=Asia/Shanghai ${MODERN_JVM_ARGS:-}" ;;
   esac
 }
 wait_http() { # url seconds

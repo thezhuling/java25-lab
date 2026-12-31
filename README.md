@@ -32,6 +32,9 @@ bin/lock bin/lesson 01-records  # same, while nothing else may build or run; pla
 bin/down --all       # stop everything, delete the containers and their data
 ```
 
+`MODERN_JAVA_HOME` and `MODERN_JVM_ARGS` change the JVM of `modern` alone, for example to try a newer JDK. An experiment with
+a file named `jdk` needs that version or later; set `LAB_NEWER_JDK` to its home.
+
 Several git worktrees can build at the same time. A measurement (`bin/bench`, `bin/smoke`, `bin/lock <command>`) runs alone:
 the other scripts refuse to start while it runs, and it refuses while they run. The ports are fixed, so only one worktree
 can have its services up; the scripts check that the listener is their own.

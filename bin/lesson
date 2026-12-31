@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# bin/lesson 01-records   Build and run the experiment of one lesson.
+# bin/lesson 01-records [args...]   Build and run the experiment of one lesson.
 . "$(dirname "$0")/env.sh"
 shared_lock
 [ -f "$ROOT/experiments/${1:-}/pom.xml" ] || { echo "usage: bin/lesson <name>, one of:"; ls "$ROOT/experiments"; exit 2; }
 "$ROOT/bin/build" "experiments/$1" >&2
-exec "$JAVA25_HOME/bin/java" -jar "$ROOT"/experiments/"$1"/target/*.jar
+JDK=$(jdk_for "experiments/$1")
+export JAVA25_HOME   # a lesson that runs on a newer JDK may start a second JVM on 25
+exec "$JDK/bin/java" -jar "$ROOT"/experiments/"$1"/target/*.jar "${@:2}"

@@ -5,7 +5,7 @@ shared_lock
 [ $# -gt 0 ] || set -- legacy modern
 pids=()
 for m in "$@"; do
-  [ "$m" = legacy ] && jh=$JAVA11_HOME || jh=$JAVA25_HOME
+  jh=$(jdk_for "$m")
   (JAVA_HOME=$jh mvn -q -B ${MVN_ARGS:-} -f "$ROOT/$m/pom.xml" clean package >"$RUNS/build-${m//\//-}.txt" 2>&1 \
     && echo "built $m with $("$jh/bin/java" -version 2>&1 | head -1)" \
     || { echo "FAILED $m"; tail -30 "$RUNS/build-${m//\//-}.txt"; exit 1; }) & pids+=($!)
