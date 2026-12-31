@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+// One published message and copies of it, each with a single change.
+package lab.evo;
+
+option java_package = "lab.evo";
+option java_multiple_files = true;
+
+enum Cabin {
+  CABIN_UNSPECIFIED = 0;
+  ECONOMY = 1;
+  BUSINESS = 2;
+}
+
+message Fare {
+  string flight_no = 1;
+  int64 price_cents = 2;
+  int32 stops = 3;
+  Cabin cabin = 4;
+}
+
+message FieldAdded {
+  string flight_no = 1;
+  int64 price_cents = 2;
+  int32 stops = 3;
+  Cabin cabin = 4;
+  optional string baggage = 5;
+}
+
+message NameChanged {
+  string flight_number = 1;
+  int64 price_cents = 2;
+  int32 stops = 3;
+  Cabin cabin = 4;
+}
+
+message FieldRemoved {
+  reserved 3;
+  reserved "stops";
+  string flight_no = 1;
+  int64 price_cents = 2;
+  Cabin cabin = 4;
+}
+
+message NumberReused {
+  string flight_no = 1;
+  int64 price_cents = 2;
+  int32 seats_left = 3;
+  Cabin cabin = 4;
+}
+
+message TypeNarrowed {
+  string flight_no = 1;
+  int32 price_cents = 2;
+  int32 stops = 3;
+  Cabin cabin = 4;
+}
+
+message TypeChanged {
+  string flight_no = 1;
+  double price = 2;
+  int32 stops = 3;
+  Cabin cabin = 4;
+}
+
+enum Cabin2 {
+  CABIN2_UNSPECIFIED = 0;
+  ECONOMY2 = 1;
+  BUSINESS2 = 2;
+  FIRST2 = 3;
+}
+
+message EnumValueAdded {
+  string flight_no = 1;
+  int64 price_cents = 2;
+  int32 stops = 3;
+  Cabin2 cabin = 4;
+}

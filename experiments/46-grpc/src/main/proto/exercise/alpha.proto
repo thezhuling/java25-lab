@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+// Exercise, steps 1 and 3. Do not change the package, the two options or the names that are already here.
+//
+// Step 1: write the client side of what the supplier has published. Numbers and names are given, choose the types.
+//
+//   service AlphaSupplier: rpc Search, takes a SearchRequest, returns one SearchReply
+//
+//   SearchRequest   1 from, 2 to, 3 date            text, the date as 2027-03-01
+//   SearchReply     1 offers                        any number of Offer
+//   Offer           1 flight_no, 2 carrier, 3 cabin text
+//                   4 price_cents                   whole cents, 64 bits
+//                   5 currency                      text
+//                   6 stops                         a small whole number
+//                   7 baggage                       text, may be missing, and missing is not the same as empty
+//                   8 depart_at                     text, 2027-03-01T08:30:00
+//                   9 valid_until                   text, 2027-03-01T00:00:00+08:00
+//
+// Step 3: the supplier announces its next version. Add seats_left, a small whole number, to Offer, and delete stops,
+// which nobody reads. Suppliers of both versions stay in use, and the old one never sends seats_left: that must not
+// look like "0 seats left".
+package exercise.alpha.v1;
+
+option java_package = "lab.grpc.exercise.v1";
+option java_multiple_files = true;
+
+message SearchRequest {
+}
+
+message SearchReply {
+}
+
+message Offer {
+}

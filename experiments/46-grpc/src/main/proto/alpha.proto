@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+// What the alpha supplier has published. The exercise talks to a supplier built from this file.
+package lab.alpha.v1;
+
+option java_package = "lab.alpha.v1";
+option java_multiple_files = true;
+
+service AlphaSupplier {
+  rpc Search (SearchRequest) returns (SearchReply);
+  rpc Watch (SearchRequest) returns (stream Offer);
+}
+
+message SearchRequest {
+  string from = 1;
+  string to = 2;
+  string date = 3;
+}
+
+message SearchReply {
+  repeated Offer offers = 1;
+  // Only to make an answer larger than 4 MB.
+  bytes pad = 15;
+}
+
+message Offer {
+  string flight_no = 1;
+  string carrier = 2;
+  string cabin = 3;
+  int64 price_cents = 4;
+  string currency = 5;
+  int32 stops = 6;
+  // Without "optional" a missing allowance and an empty string look the same.
+  optional string baggage = 7;
+  string depart_at = 8;
+  string valid_until = 9;
+}
