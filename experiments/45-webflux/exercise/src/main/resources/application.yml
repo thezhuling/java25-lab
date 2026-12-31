@@ -1,0 +1,11 @@
+server:
+  port: 0
+  address: 127.0.0.1
+spring:
+  application.name: stream
+  main.banner-mode: "off"
+  threads.virtual.enabled: true
+# bin/lesson 45-webflux check and serve start suppliers on a free port and pass it here
+supplier:
+  url: http://127.0.0.1:18090
+  read-timeout: 2s
